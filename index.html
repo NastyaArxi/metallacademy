@@ -1,1 +1,2377 @@
-<placeholder full html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>МеталлАкадемия · СДО для менеджеров</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0F172A; --surface: #1E293B; --surface-2: #334155; --border: #334155;
+    --text: #F1F5F9; --text-dim: #94A3B8; --accent: #F97316; --accent-hover: #FB923C;
+    --success: #10B981; --warning: #F59E0B; --danger: #EF4444; --info: #3B82F6;
+    --accent-strong: #C2410C; --accent-strong-hover: #9A3412; --success-strong: #047857; --danger-strong: #B91C1C;
+  }
+  body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; }
+
+  .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; gap: 12px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; cursor: pointer; }
+  .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent), #EA580C); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .role-switch { display: flex; gap: 4px; background: var(--bg); padding: 4px; border-radius: 10px; }
+  .role-btn { padding: 6px 12px; background: transparent; border: none; color: var(--text-dim); font-size: 12px; font-weight: 500; border-radius: 6px; cursor: pointer; font-family: inherit; }
+  .role-btn:hover { color: var(--text); }
+  .role-btn.active { background: var(--accent-strong); color: white; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .icon-btn { width: 36px; height: 36px; border-radius: 8px; background: var(--surface-2); border: none; color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; position: relative; }
+  .icon-btn:hover { background: #475569; }
+  .badge { position: absolute; top: -4px; right: -4px; background: var(--danger-strong); color: white; font-size: 12px; font-weight: 700; padding: 2px 5px; border-radius: 10px; min-width: 16px; text-align: center; }
+  .user-chip { display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px; background: var(--surface-2); border-radius: 20px; cursor: pointer; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #3B82F6, #1D4ED8); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 12px; }
+
+  .layout { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 61px); }
+  .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 16px 10px; overflow-y: auto; }
+  .nav-group { margin-bottom: 16px; }
+  .nav-group-title { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; padding: 0 12px; margin-bottom: 6px; font-weight: 600; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 8px; color: var(--text-dim); cursor: pointer; font-weight: 500; margin-bottom: 2px; transition: all 0.2s; font-size: 13px; }
+  .nav-item:hover { background: var(--surface-2); color: var(--text); }
+  .nav-item.active { background: var(--accent-strong); color: white; }
+  .nav-item .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+  .nav-item .nav-badge { margin-left: auto; background: var(--danger-strong); color: white; font-size: 12px; padding: 2px 6px; border-radius: 10px; font-weight: 700; }
+
+  .main { padding: 24px; overflow-x: hidden; }
+  .page { display: none; animation: fadeIn 0.3s; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .page-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .page-sub { color: var(--text-dim); margin-bottom: 24px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+  .card-title { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+
+  .btn { padding: 10px 16px; border-radius: 8px; border: none; font-weight: 600; font-size: 13px; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; }
+  .btn-primary { background: var(--accent-strong); color: white; }
+  .btn-primary:hover { background: var(--accent-strong-hover); }
+  .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: #475569; }
+  .btn-ghost { background: transparent; color: var(--text-dim); }
+  .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+
+  .progress-bar { height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-hover)); border-radius: 4px; transition: width 0.5s; }
+
+  .track-card { background: linear-gradient(135deg, #1E293B 0%, #334155 100%); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 24px; position: relative; overflow: hidden; }
+  .track-card::before { content: ''; position: absolute; top: -50%; right: -10%; width: 300px; height: 300px; background: radial-gradient(circle, rgba(249,115,22,0.15), transparent 70%); pointer-events: none; }
+  .track-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
+  .track-label { color: var(--accent); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .track-title { font-size: 20px; font-weight: 700; }
+  .track-stats { display: flex; gap: 24px; flex-wrap: wrap; }
+  .stat-value { font-size: 24px; font-weight: 700; }
+  .stat-label { color: var(--text-dim); font-size: 12px; }
+
+  .grid { display: grid; gap: 16px; margin-bottom: 24px; }
+  .grid-3 { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+
+  .course-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s; }
+  .course-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .course-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px; }
+  .course-title { font-weight: 600; margin-bottom: 4px; }
+  .course-meta { color: var(--text-dim); font-size: 12px; margin-bottom: 12px; }
+  .course-progress { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .course-progress .progress-bar { flex: 1; }
+  .course-progress-num { font-weight: 600; }
+
+  .quick-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.2s; color: var(--text); font-weight: 500; }
+  .quick-btn:hover { border-color: var(--accent); background: var(--surface-2); }
+  .q-icon { width: 36px; height: 36px; border-radius: 8px; background: rgba(249,115,22,0.15); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+  .lesson-layout { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+  .lesson-sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; height: fit-content; }
+  .lesson-item { padding: 10px 12px; border-radius: 8px; margin-bottom: 4px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .lesson-item:hover { background: var(--surface-2); }
+  .lesson-item.active { background: rgba(249,115,22,0.15); color: var(--accent); }
+  .lesson-item.done .lesson-check { color: var(--success); }
+  .lesson-check { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+  .lesson-item.done .lesson-check { border-color: var(--success-strong); background: var(--success-strong); color: white; }
+
+  .lesson-content { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+  .lesson-header { padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+  .lesson-breadcrumb { font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+  .lesson-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .lesson-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--text-dim); }
+  .meta-chip { padding: 3px 10px; background: var(--surface-2); border-radius: 12px; display: flex; align-items: center; gap: 6px; }
+  .lesson-body { line-height: 1.7; font-size: 15px; }
+  .lesson-body h2 { font-size: 18px; margin: 24px 0 12px; }
+  .lesson-body p { margin-bottom: 12px; }
+  .lesson-body .formula { background: var(--bg); border-left: 3px solid var(--accent); padding: 14px 18px; border-radius: 6px; margin: 16px 0; font-family: 'Courier New', monospace; font-size: 14px; }
+  .lesson-body .tip { background: rgba(59,130,246,0.08); border-left: 3px solid var(--info); padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+  .lesson-video { background: var(--bg); border-radius: 10px; padding: 40px; text-align: center; margin: 20px 0; border: 1px solid var(--border); }
+  .lesson-video .play { width: 60px; height: 60px; background: var(--accent-strong); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 12px; cursor: pointer; }
+  .lesson-checklist { background: var(--bg); border-radius: 10px; padding: 16px; margin: 20px 0; }
+  .check-item { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 6px; margin-bottom: 6px; cursor: pointer; }
+  .check-item:hover { background: var(--surface); }
+  .check-item input { accent-color: var(--accent); width: 18px; height: 18px; }
+  .lesson-footer { margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+  .ref-layout { display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
+  .ref-filters { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; height: fit-content; }
+  .ref-search { width: 100%; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 14px; font-family: inherit; margin-bottom: 14px; }
+  .ref-search:focus { outline: none; border-color: var(--accent); }
+  .filter-group { margin-bottom: 16px; }
+  .filter-label { font-size: 12px; color: var(--text-dim); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+  .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .filter-chip { padding: 5px 10px; background: var(--surface-2); border-radius: 6px; font-size: 12px; cursor: pointer; border: 1px solid transparent; }
+  .filter-chip:hover { color: var(--text); }
+  .filter-chip.active { background: rgba(249,115,22,0.15); color: var(--accent); border-color: var(--accent); }
+
+  .ref-list { display: flex; flex-direction: column; gap: 10px; }
+  .ref-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s; }
+  .ref-card:hover { border-color: var(--accent); }
+  .ref-card-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+  .ref-card-title { font-size: 16px; font-weight: 700; }
+  .ref-card-gost { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .ref-tag { padding: 3px 8px; background: var(--surface-2); border-radius: 4px; font-size: 12px; color: var(--text-dim); }
+  .ref-tag.group-carbon { background: rgba(59,130,246,0.15); color: var(--info); }
+  .ref-tag.group-low { background: rgba(16,185,129,0.15); color: var(--success); }
+  .ref-tag.group-stainless { background: rgba(249,115,22,0.15); color: var(--accent); }
+  .ref-card-desc { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+
+  .ref-detail { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-top: 20px; }
+  .ref-detail h2 { font-size: 22px; margin-bottom: 4px; }
+  .ref-section { margin-bottom: 20px; }
+  .ref-section h3 { font-size: 14px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; font-weight: 600; }
+  .ref-speech { background: rgba(249,115,22,0.08); border-left: 3px solid var(--accent); padding: 14px 16px; border-radius: 6px; font-size: 14px; line-height: 1.5; }
+
+  .calc-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .product-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .product-tab { padding: 8px 14px; background: var(--surface-2); border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text-dim); }
+  .product-tab:hover { color: var(--text); }
+  .product-tab.active { background: rgba(249,115,22,0.15); color: var(--accent); border-color: var(--accent); }
+  .form-group { margin-bottom: 14px; }
+  .form-label { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 6px; font-weight: 500; }
+  .form-input, .form-select { width: 100%; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 14px; font-family: inherit; }
+  .form-input:focus, .form-select:focus { outline: none; border-color: var(--accent); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .result-block { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+  .result-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .result-row:last-child { border-bottom: none; }
+  .result-label { color: var(--text-dim); font-size: 13px; }
+  .result-value { font-weight: 600; font-size: 15px; }
+  .result-value.big { font-size: 22px; color: var(--accent); }
+  .disclaimer { background: rgba(245,158,11,0.1); border-left: 3px solid var(--warning); padding: 10px 12px; border-radius: 6px; font-size: 12px; color: var(--text-dim); margin-top: 12px; }
+
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .metric { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .metric-label { font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+  .metric-value { font-size: 26px; font-weight: 700; }
+  .metric-sub { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+  .trend-up { color: var(--success); }
+  .trend-down { color: var(--danger); }
+
+  .matrix-wrap { overflow-x: auto; }
+  .matrix { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 700px; }
+  .matrix th, .matrix td { padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--border); }
+  .matrix th { background: var(--bg); font-weight: 600; font-size: 12px; color: var(--text-dim); }
+  .matrix th:first-child, .matrix td:first-child { text-align: left; padding-left: 16px; min-width: 180px; }
+  .user-cell { display: flex; align-items: center; gap: 10px; }
+  .user-name { font-weight: 500; }
+  .user-role { font-size: 12px; color: var(--text-dim); }
+  .cell { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 30px; border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer; }
+  .cell-pass { background: rgba(16,185,129,0.2); color: var(--success); }
+  .cell-mid { background: rgba(245,158,11,0.2); color: var(--warning); }
+  .cell-fail { background: rgba(239,68,68,0.2); color: var(--danger); }
+  .cell-progress { background: rgba(59,130,246,0.2); color: var(--info); }
+  .cell-empty { background: var(--surface-2); color: var(--text-dim); }
+
+  .scenario-wrap { max-width: 760px; margin: 0 auto; }
+  .chat { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+  .msg { display: flex; gap: 10px; max-width: 85%; animation: slideIn 0.3s; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .msg.client { align-self: flex-start; }
+  .msg.manager { align-self: flex-end; flex-direction: row-reverse; }
+  .msg-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; flex-shrink: 0; }
+  .msg.client .msg-avatar { background: linear-gradient(135deg, #64748B, #475569); }
+  .msg.manager .msg-avatar { background: linear-gradient(135deg, var(--accent-strong), var(--accent-strong-hover)); }
+  .bubble { padding: 12px 16px; border-radius: 14px; line-height: 1.5; }
+  .msg.client .bubble { background: var(--surface); border: 1px solid var(--border); border-top-left-radius: 4px; }
+  .msg.manager .bubble { background: linear-gradient(135deg, var(--accent-strong), var(--accent-strong-hover)); color: white; border-top-right-radius: 4px; }
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .option { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; cursor: pointer; transition: all 0.2s; display: flex; align-items: flex-start; gap: 12px; text-align: left; color: var(--text); font-family: inherit; font-size: 14px; }
+  .option:hover:not(:disabled) { border-color: var(--accent); transform: translateX(4px); }
+  .option:disabled { cursor: default; }
+  .option .letter { width: 28px; height: 28px; border-radius: 8px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; flex-shrink: 0; }
+  .option.selected { border-color: var(--accent); background: rgba(249,115,22,0.08); }
+  .option.selected .letter { background: var(--accent-strong); color: white; }
+  .option.best { border-color: var(--success); background: rgba(16,185,129,0.08); }
+  .option.best .letter { background: var(--success-strong); color: white; }
+  .feedback { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 20px; }
+  .feedback-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+  .score-chip { padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+  .score-chip.good { background: rgba(16,185,129,0.15); color: var(--success); }
+  .score-chip.mid { background: rgba(245,158,11,0.15); color: var(--warning); }
+  .score-chip.bad { background: rgba(239,68,68,0.15); color: var(--danger); }
+
+  .editor-layout { display: grid; grid-template-columns: 280px 1fr 300px; gap: 16px; }
+  .tree-item { padding: 8px 10px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 2px; }
+  .tree-item:hover { background: var(--surface-2); }
+  .tree-item.active { background: rgba(249,115,22,0.15); color: var(--accent); }
+  .tree-status { font-size: 12px; padding: 2px 6px; border-radius: 4px; font-weight: 600; margin-left: auto; }
+  .tree-status.published { background: rgba(16,185,129,0.15); color: var(--success); }
+  .tree-status.draft { background: rgba(245,158,11,0.15); color: var(--warning); }
+  .tree-level-1 { padding-left: 10px; font-weight: 600; }
+  .tree-level-2 { padding-left: 26px; }
+
+  .block { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; }
+  .block-head { padding: 12px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
+  .block-type { font-size: 12px; padding: 2px 8px; background: var(--surface-2); border-radius: 4px; font-weight: 600; text-transform: uppercase; }
+  .block-body { padding: 14px; line-height: 1.6; }
+  .block-body .formula { background: var(--bg); border-left: 3px solid var(--accent); padding: 12px 16px; border-radius: 6px; margin: 12px 0; font-family: 'Courier New', monospace; font-size: 13px; }
+
+  .pilot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .pilot-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .pilot-card h3 { font-size: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .pilot-list { list-style: none; }
+  .pilot-list li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; display: flex; justify-content: space-between; gap: 10px; }
+  .pilot-list li:last-child { border-bottom: none; }
+  .pilot-list .val { color: var(--text-dim); font-family: 'Courier New', monospace; font-size: 12px; }
+
+  .test-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .test-info { flex: 1; min-width: 200px; }
+  .test-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .test-meta { font-size: 12px; color: var(--text-dim); display: flex; gap: 12px; flex-wrap: wrap; }
+  .test-status { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+  .test-status.pass { background: rgba(16,185,129,0.15); color: var(--success); }
+  .test-status.fail { background: rgba(239,68,68,0.15); color: var(--danger); }
+  .test-status.new { background: var(--surface-2); color: var(--text-dim); }
+
+  .quiz-wrap { max-width: 760px; margin: 0 auto; }
+  .quiz-option { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 12px; }
+  .quiz-option:hover { border-color: var(--accent); }
+  .quiz-option.selected { border-color: var(--accent); background: rgba(249,115,22,0.08); }
+  .quiz-option.correct { border-color: var(--success); background: rgba(16,185,129,0.08); }
+  .quiz-option.wrong { border-color: var(--danger); background: rgba(239,68,68,0.08); }
+  .quiz-radio { width: 20px; height: 20px; border: 2px solid var(--border); border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .quiz-option.selected .quiz-radio { border-color: var(--accent); background: var(--accent); }
+  .quiz-option.correct .quiz-radio { border-color: var(--success); background: var(--success); }
+  .quiz-option.wrong .quiz-radio { border-color: var(--danger); background: var(--danger); }
+  .quiz-input { width: 100%; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 15px; font-family: inherit; }
+  .quiz-input:focus { outline: none; border-color: var(--accent); }
+
+  /* ===== PRESENTATION — SLIDES MODE ===== */
+  .pres-wrap { position: relative; max-width: 1000px; margin: 0 auto; }
+  .slide {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    min-height: 420px;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    animation: slideFade 0.4s ease-out;
+  }
+  .slide.active { display: flex; }
+  @keyframes slideFade {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .slide::before { content: ''; position: absolute; top: -50%; right: -20%; width: 500px; height: 500px; background: radial-gradient(circle, rgba(249,115,22,0.08), transparent 70%); pointer-events: none; }
+  .slide-num { position: absolute; top: 20px; right: 24px; font-size: 12px; color: var(--text-dim); font-weight: 600; }
+  .slide .slide-h1 { font-size: 36px; font-weight: 800; margin-bottom: 16px; line-height: 1.2; }
+  .slide h2 { font-size: 26px; font-weight: 700; margin-bottom: 20px; }
+  .slide .lead { font-size: 18px; color: var(--text-dim); margin-bottom: 24px; line-height: 1.5; }
+  .slide ul { list-style: none; font-size: 16px; line-height: 1.8; }
+  .slide ul li { padding: 6px 0 6px 28px; position: relative; }
+  .slide ul li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+  .slide .highlight { color: var(--accent); font-weight: 600; }
+  .slide-cover { text-align: center; background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%); }
+  .slide-cover .logo-big { width: 80px; height: 80px; background: linear-gradient(135deg, var(--accent), #EA580C); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 24px; }
+  .slide-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin: 24px 0; }
+  .slide-stat { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 20px; text-align: center; }
+  .slide-stat .num { font-size: 32px; font-weight: 800; color: var(--accent); line-height: 1; margin-bottom: 6px; }
+  .slide-stat .lbl { font-size: 13px; color: var(--text-dim); }
+
+  .pres-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  .pres-arrow {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .pres-arrow:hover:not(:disabled) {
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+    color: white;
+    transform: scale(1.05);
+  }
+  .pres-arrow:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  .pres-counter {
+    font-size: 14px;
+    color: var(--text-dim);
+    font-weight: 500;
+    min-width: 80px;
+    text-align: center;
+  }
+  .pres-counter b {
+    color: var(--accent);
+    font-size: 18px;
+  }
+  .pres-dots {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 16px;
+  }
+  .pres-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+  }
+  .pres-dot:hover { background: #475569; }
+  .pres-dot.active {
+    background: var(--accent);
+    width: 28px;
+    border-radius: 5px;
+  }
+  .pres-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 12px;
+  }
+  .pres-hint kbd {
+    background: var(--surface-2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    margin: 0 2px;
+  }
+
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--success-strong); color: white; padding: 12px 18px; border-radius: 10px; font-weight: 500; font-size: 13px; display: flex; align-items: center; gap: 8px; transform: translateY(100px); opacity: 0; transition: all 0.3s; z-index: 300; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 1100px) {
+    .editor-layout { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .header { position: static; }
+    .sidebar { position: sticky; top: 0; z-index: 90; display: flex; overflow-x: auto; padding: 10px; gap: 6px; border-right: none; border-bottom: 1px solid var(--border); }
+    .nav-group { display: flex; gap: 4px; margin-bottom: 0; }
+    .nav-group-title { display: none; }
+    .nav-item { white-space: nowrap; margin-bottom: 0; }
+    .main { padding: 16px; }
+    .calc-layout, .ref-layout, .lesson-layout { grid-template-columns: 1fr; }
+    .user-chip .user-name { display: none; }
+    .role-switch { order: 3; width: 100%; justify-content: center; }
+    .slide { padding: 24px; min-height: 340px; }
+    .slide .slide-h1 { font-size: 26px; }
+    .slide h2 { font-size: 20px; }
+    .slide .lead { font-size: 15px; }
+    .slide ul { font-size: 14px; line-height: 1.6; }
+    .slide-stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .slide-stat { padding: 14px; }
+    .slide-stat .num { font-size: 24px; }
+    .pres-arrow { width: 38px; height: 38px; font-size: 16px; }
+    .pres-hint { display: none; }
+  }
+  @media (max-width: 500px) {
+    .form-row, .form-row.cols-3 { grid-template-columns: 1fr; }
+    .err-row { grid-template-columns: 30px 1fr auto; gap: 10px; }
+    .err-bar { display: none; }
+    .track-stats { gap: 16px; }
+    .stat-value { font-size: 20px; }
+  }
+
+  :focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
+  h1[tabindex="-1"]:focus { outline: none; }
+  .form-input:focus-visible, .form-select:focus-visible, .ref-search:focus-visible, .quiz-input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(251,146,60,0.45); }
+  .btn:disabled, .btn:disabled:hover { opacity: 0.5; cursor: not-allowed; background: var(--surface-2); color: var(--text-dim); transform: none; }
+  button.quick-btn { font: inherit; text-align: left; width: 100%; }
+  .nav-item { text-decoration: none; }
+  .toast.error { background: var(--danger-strong); }
+  .calc-error { background: rgba(239,68,68,0.1); border-left: 3px solid var(--danger); padding: 10px 12px; border-radius: 6px; font-size: 13px; margin-bottom: 12px; line-height: 1.5; }
+  .calc-error[hidden] { display: none; }
+  .form-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .match-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--bg); padding: 12px; border-radius: 8px; margin-bottom: 8px; }
+  .match-row .form-select { width: auto; min-width: 220px; flex: 1; max-width: 100%; }
+  .quiz-warn { margin-top: 16px; padding: 12px 14px; background: rgba(245,158,11,0.1); border-left: 3px solid var(--warning); border-radius: 6px; font-size: 13px; }
+  .err-row { display: grid; grid-template-columns: 30px 1fr auto auto; gap: 14px; padding: 12px 0; align-items: center; border-bottom: 1px solid var(--border); }
+  .err-bar { width: 120px; height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo" onclick="navigate('dashboard')">
+    <div class="logo-icon">⚙</div>
+    <div>МеталлАкадемия</div>
+  </div>
+  <div class="role-switch" id="roleSwitch">
+    <button class="role-btn active" data-role="student" onclick="switchRole('student', this)">👤 Ученик</button>
+    <button class="role-btn" data-role="manager" onclick="switchRole('manager', this)">👔 Руководитель</button>
+    <button class="role-btn" data-role="methodist" onclick="switchRole('methodist', this)">✏️ Методолог</button>
+    <button class="role-btn" data-role="admin" onclick="switchRole('admin', this)">⚙ Админ</button>
+  </div>
+  <div class="header-right">
+    <button class="icon-btn" onclick="navigate('ref')" title="Справочник">📖</button>
+    <button class="icon-btn" onclick="navigate('calc')" title="Калькулятор">⚖</button>
+    <button class="icon-btn" title="Уведомления">🔔<span class="badge">1</span></button>
+    <div class="user-chip">
+      <div class="avatar" id="userAvatar">АП</div>
+      <div class="user-name" id="userName">Алексей П.</div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <section class="page" id="page-dashboard">
+      <h1 class="page-title" id="dashTitle">Привет, Алексей 👋</h1>
+      <p class="page-sub" id="dashSub"></p>
+      <div id="dashStaff" hidden></div>
+      <div id="dashStudent">
+
+      <div class="track-card">
+        <div class="track-header">
+          <div>
+            <div class="track-label">🎯 Твой трек</div>
+            <div class="track-title">Новичок · Старт в продажах металла</div>
+          </div>
+          <div class="track-stats">
+            <div><div class="stat-value">42%</div><div class="stat-label">Пройдено</div></div>
+            <div><div class="stat-value" style="color: var(--warning);">3 дня</div><div class="stat-label">До дедлайна</div></div>
+            <div><div class="stat-value">5 / 12</div><div class="stat-label">Уроков</div></div>
+          </div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width: 42%;"></div></div>
+      </div>
+
+      <div class="card-head"><h2 style="font-size: 16px;">📚 Продолжить обучение</h2></div>
+      <div class="grid grid-3">
+        <div class="course-card" onclick="navigate('lesson')">
+          <div class="course-icon">🔩</div>
+          <div class="course-title">Масса и стоимость</div>
+          <div class="course-meta">Модуль 4 · 3 урока · Тест</div>
+          <div class="course-progress">
+            <div class="progress-bar"><div class="progress-fill" style="width: 66%;"></div></div>
+            <span class="course-progress-num">66%</span>
+          </div>
+        </div>
+        <div class="course-card" onclick="navigate('lesson')">
+          <div class="course-icon">🏗</div>
+          <div class="course-title">Виды проката</div>
+          <div class="course-meta">Модуль 2 · 4 урока</div>
+          <div class="course-progress">
+            <div class="progress-bar"><div class="progress-fill" style="width: 100%; background: var(--success);"></div></div>
+            <span class="course-progress-num" style="color: var(--success);">✓</span>
+          </div>
+        </div>
+        <div class="course-card" onclick="navigate('tests')">
+          <div class="course-icon">🧪</div>
+          <div class="course-title">Тест: Марки стали</div>
+          <div class="course-meta" style="color: var(--warning);">⚠ Просрочен на 1 день</div>
+          <div class="course-progress">
+            <span class="course-progress-num" style="color: var(--warning);">Начать →</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-head"><h2 style="font-size: 16px;">🔧 Быстрые инструменты</h2></div>
+      <div class="grid grid-4">
+        <div class="quick-btn" onclick="navigate('ref')">
+          <div class="q-icon">📖</div>
+          <div>Справочник<br><span style="color: var(--text-dim); font-size: 12px; font-weight: 400;">12 марок стали</span></div>
+        </div>
+        <div class="quick-btn" onclick="navigate('calc')">
+          <div class="q-icon">⚖</div>
+          <div>Калькулятор<br><span style="color: var(--text-dim); font-size: 12px; font-weight: 400;">8 видов проката</span></div>
+        </div>
+        <div class="quick-btn" onclick="navigate('scenario')">
+          <div class="q-icon">🎯</div>
+          <div>Тренажёр<br><span style="color: var(--text-dim); font-size: 12px; font-weight: 400;">2 сценария</span></div>
+        </div>
+        <div class="quick-btn" onclick="navigate('tests')">
+          <div class="q-icon">📝</div>
+          <div>Мои тесты<br><span style="color: var(--text-dim); font-size: 12px; font-weight: 400;">История попыток</span></div>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- LESSON -->
+    <section class="page" id="page-lesson">
+      <h1 class="page-title">📄 Прохождение урока</h1>
+      <p class="page-sub">Трек «Новичок» · Модуль 4: Масса и стоимость</p>
+
+      <div class="lesson-layout">
+        <aside class="lesson-sidebar">
+          <div style="font-size: 12px; color: var(--text-dim); margin-bottom: 10px; font-weight: 600; text-transform: uppercase;">Модуль 4 · 3 урока</div>
+          <div class="lesson-item done"><div class="lesson-check">✓</div><div>Урок 1: Теоретическая масса</div></div>
+          <div class="lesson-item done"><div class="lesson-check">✓</div><div>Урок 2: Формулы расчёта</div></div>
+          <div class="lesson-item active"><div class="lesson-check" style="border-color: var(--accent);"></div><div>Урок 3: Расчёт стоимости</div></div>
+          <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);">
+            <button class="btn btn-primary" style="width: 100%;" onclick="navigate('tests')">🧪 Перейти к тесту</button>
+          </div>
+        </aside>
+
+        <article class="lesson-content">
+          <div class="lesson-header">
+            <div class="lesson-breadcrumb">Модуль 4 · Урок 3 из 3</div>
+            <h2 class="lesson-title">Расчёт стоимости партии</h2>
+            <div class="lesson-meta">
+              <div class="meta-chip">📄 Текст + примеры</div>
+              <div class="meta-chip">⏱ ~10 мин</div>
+              <div class="meta-chip">📎 PDF</div>
+            </div>
+          </div>
+
+          <div class="lesson-body">
+            <p>После того как посчитали массу, нужно определить стоимость. В металлопрокате цена почти всегда указывается за тонну (без НДС).</p>
+
+            <h2>💰 Формула стоимости</h2>
+            <div class="formula">
+              C = (m / 1000) · Pₜ<br><br>
+              где:<br>
+              • m — масса партии, кг<br>
+              • Pₜ — цена за тонну без НДС<br>
+              • C — стоимость без НДС
+            </div>
+
+            <h2>🧮 Пример из практики</h2>
+            <p>Лист 1500×6000×4 мм, 10 штук. Масса партии: 2,826 т. Цена: 75 000 ₽/т.</p>
+            <div class="formula">
+              C = 2,826 · 75 000 = <b>211 950 ₽</b> (без НДС)<br>
+              C_total = 211 950 · 1,20 = <b>254 340 ₽</b> (с НДС 20%)
+            </div>
+
+            <div class="tip">💡 <b>Всегда уточняй у клиента:</b> с НДС или без НДС нужна цена. В КП указывай обе суммы — это профессионально.</div>
+
+            <h2>📎 Прикреплённые материалы</h2>
+            <div style="background: var(--bg); padding: 12px; border-radius: 8px; display: flex; align-items: center; gap: 12px;">
+              <div style="width: 40px; height: 48px; background: rgba(239,68,68,0.15); color: var(--danger); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 700;">PDF</div>
+              <div style="flex: 1;">
+                <div style="font-weight: 500;">Таблицы для быстрых расчётов.pdf</div>
+                <div style="font-size: 12px; color: var(--text-dim);">245 КБ · скачать</div>
+              </div>
+            </div>
+
+            <h2>✅ Чек-лист перед отправкой КП</h2>
+            <div class="lesson-checklist">
+              <label class="check-item"><input type="checkbox" checked> <span>Размеры в миллиметрах</span></label>
+              <label class="check-item"><input type="checkbox" checked> <span>Плотность соответствует марке</span></label>
+              <label class="check-item"><input type="checkbox" checked> <span>Цена без НДС + НДС отдельно</span></label>
+              <label class="check-item"><input type="checkbox"> <span>Срок действия цены указан (3–5 дней)</span></label>
+              <label class="check-item"><input type="checkbox"> <span>Округление массы до 3 знаков</span></label>
+            </div>
+          </div>
+
+          <div class="lesson-footer">
+            <button class="btn btn-secondary" onclick="showToast('Урок 2 — в демо недоступен')">← Урок 2</button>
+            <button class="btn btn-primary" onclick="markLessonDone()">✓ Отметить «Пройдено»</button>
+            <button class="btn btn-primary" onclick="navigate('tests')">К тесту →</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TESTS LIST -->
+    <section class="page" id="page-tests">
+      <h1 class="page-title">📝 Мои тесты</h1>
+      <p class="page-sub">Трек «Новичок» · 6 модулей · проходной балл 80%</p>
+
+      <div class="test-card">
+        <div class="test-info">
+          <div class="test-title">М1. Рынок металла</div>
+          <div class="test-meta"><span>5 вопросов</span><span>·</span><span>10 мин</span><span>·</span><span>Попытка 1/3</span></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="test-status pass">80% · пройден</div>
+          <button class="btn btn-ghost" onclick="showToast('📋 Разбор ответов — в разработке')">📋</button>
+        </div>
+      </div>
+
+      <div class="test-card">
+        <div class="test-info">
+          <div class="test-title">М2. Виды проката</div>
+          <div class="test-meta"><span>5 вопросов</span><span>·</span><span>10 мин</span><span>·</span><span>Попытка 1/3</span></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="test-status pass">100% · пройден</div>
+          <button class="btn btn-ghost" onclick="showToast('📋 Разбор ответов — в разработке')">📋</button>
+        </div>
+      </div>
+
+      <div class="test-card">
+        <div class="test-info">
+          <div class="test-title">М3. Марки стали и ГОСТы</div>
+          <div class="test-meta"><span>5 вопросов</span><span>·</span><span>10 мин</span><span>·</span><span style="color: var(--warning);">Просрочен на 1 день</span></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="test-status new">Не начат</div>
+          <button class="btn btn-primary" onclick="startQuiz('m3')">▶ Начать</button>
+        </div>
+      </div>
+
+      <div class="test-card">
+        <div class="test-info">
+          <div class="test-title">М4. Масса и стоимость</div>
+          <div class="test-meta"><span>5 вопросов</span><span>·</span><span>10 мин</span><span>·</span><span>Откроется после М3</span></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="test-status new">Не начат</div>
+          <button class="btn btn-secondary" disabled>🔒 Заблокирован</button>
+        </div>
+      </div>
+
+      <div class="test-card">
+        <div class="test-info">
+          <div class="test-title">М5. Работа с заявкой</div>
+          <div class="test-meta"><span>5 вопросов</span><span>·</span><span>10 мин</span></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="test-status new">Не начат</div>
+          <button class="btn btn-secondary" disabled>🔒 Заблокирован</button>
+        </div>
+      </div>
+
+      <div class="test-card">
+        <div class="test-info">
+          <div class="test-title">М6. Сделка и документы</div>
+          <div class="test-meta"><span>5 вопросов</span><span>·</span><span>10 мин</span></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="test-status new">Не начат</div>
+          <button class="btn btn-secondary" disabled>🔒 Заблокирован</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ PLAYER -->
+    <section class="page" id="page-quiz">
+      <h1 class="page-title" id="quizTitle">🧪 Тест</h1>
+      <p class="page-sub" id="quizSub">Модуль</p>
+      <div class="quiz-wrap" id="quizWrap"></div>
+    </section>
+
+    <!-- SCENARIO -->
+    <section class="page" id="page-scenario">
+      <h1 class="page-title">🎯 Тренажёр переговоров</h1>
+      <p class="page-sub">Выбери сценарий и отработай навыки</p>
+      <div class="scenario-wrap" id="scenarioWrap"></div>
+    </section>
+
+    <!-- CALC -->
+    <section class="page" id="page-calc">
+      <h1 class="page-title">⚖ Калькулятор массы и стоимости</h1>
+      <p class="page-sub">8 видов проката · проверка: лист 1500×6000×4 = 282,6 кг</p>
+
+      <div class="calc-layout">
+        <div class="card">
+          <div class="card-title" style="margin-bottom: 16px;">📐 Параметры</div>
+          <div class="product-tabs" id="productTabs">
+            <div class="product-tab active" data-type="sheet">📄 Лист</div>
+            <div class="product-tab" data-type="round">⚪ Круг</div>
+            <div class="product-tab" data-type="square">🟦 Квадрат</div>
+            <div class="product-tab" data-type="pipe">🟠 Труба</div>
+            <div class="product-tab" data-type="angle">📐 Уголок</div>
+            <div class="product-tab" data-type="channel">🔲 Швеллер</div>
+            <div class="product-tab" data-type="beam">🏗 Балка</div>
+            <div class="product-tab" data-type="rebar">📏 Арматура</div>
+          </div>
+          <div id="calcFields"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Длина L, мм</label><input type="number" class="form-input" id="length" value="6000" min="1" step="any"></div>
+            <div class="form-group"><label class="form-label">Количество, шт</label><input type="number" class="form-input" id="qty" value="10" min="1" step="1"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Материал</label>
+            <select class="form-select" id="material">
+              <option value="7850">Сталь углеродистая и низколегированная (7850 кг/м³)</option>
+              <option value="7900">Нержавеющая аустенитная, 08Х18Н10 / 12Х18Н10Т (7900)</option>
+              <option value="7700">Нержавеющая 12Х13 (7700)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Цена за тонну, ₽</label><input type="number" class="form-input" id="price" value="75000" min="0"></div>
+            <div class="form-group"><label class="form-label">НДС, %</label><input type="number" class="form-input" id="vat" value="20" min="0" max="100"></div>
+          </div>
+          <button class="btn btn-primary" style="width: 100%;" onclick="calculate()">Рассчитать</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom: 16px;">📊 Результат</div>
+          <div id="calcError" class="calc-error" role="alert" hidden></div>
+          <div class="result-block">
+            <div class="result-row"><span class="result-label">Масса 1 изделия</span><span class="result-value" id="massOne">—</span></div>
+            <div class="result-row"><span class="result-label">Масса партии</span><span class="result-value big" id="massTotal">—</span></div>
+            <div class="result-row"><span class="result-label">Стоимость без НДС</span><span class="result-value" id="priceNoVat">—</span></div>
+            <div class="result-row"><span class="result-label">Стоимость с НДС</span><span class="result-value big" id="priceTotal">—</span></div>
+          </div>
+          <button class="btn btn-secondary" style="width: 100%; margin-bottom: 12px;" onclick="copyResult()">📋 Скопировать в письмо клиенту</button>
+          <div class="disclaimer">⚠ Теоретическая масса. Фактическая при взвешивании может отличаться из-за допусков по ГОСТ. Массы погонного метра профилей сверены с таблицами сортамента; перед КП проверяйте по документу вашего завода.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REFERENCE -->
+    <section class="page" id="page-ref">
+      <h1 class="page-title">📖 Справочник металлопроката</h1>
+      <p class="page-sub">12 марок стали · ГОСТы · химсостав · применение · аналоги</p>
+
+      <div class="ref-layout">
+        <aside class="ref-filters">
+          <input type="text" class="ref-search" id="refSearch" aria-label="Поиск по справочнику" placeholder="🔍 Поиск по марке, ГОСТ, применению..." oninput="filterRef()">
+
+          <div class="filter-group">
+            <div class="filter-label">Группа стали</div>
+            <div class="filter-chips" id="groupFilter">
+              <div class="filter-chip active" data-group="all" onclick="setFilter('group', 'all', this)">Все</div>
+              <div class="filter-chip" data-group="carbon" onclick="setFilter('group', 'carbon', this)">Углеродистая</div>
+              <div class="filter-chip" data-group="low" onclick="setFilter('group', 'low', this)">Низколегированная</div>
+              <div class="filter-chip" data-group="stainless" onclick="setFilter('group', 'stainless', this)">Нержавеющая</div>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-label">Вид проката</div>
+            <div class="filter-chips" id="typeFilter">
+              <div class="filter-chip active" data-type="all" onclick="setFilter('type', 'all', this)">Все</div>
+              <div class="filter-chip" data-type="sheet" onclick="setFilter('type', 'sheet', this)">Лист</div>
+              <div class="filter-chip" data-type="long" onclick="setFilter('type', 'long', this)">Сортовой</div>
+              <div class="filter-chip" data-type="pipe" onclick="setFilter('type', 'pipe', this)">Трубы</div>
+            </div>
+          </div>
+        </aside>
+
+        <div>
+          <div class="ref-list" id="refList"></div>
+          <div id="refDetail"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORT -->
+    <section class="page" id="page-report">
+      <h1 class="page-title">📊 Команда: Отдел продаж металла</h1>
+      <p class="page-sub">Декабрь 2026 · 12 сотрудников</p>
+
+      <div class="metrics">
+        <div class="metric"><div class="metric-label">👥 Сотрудников</div><div class="metric-value">12</div><div class="metric-sub">в активной группе</div></div>
+        <div class="metric"><div class="metric-label">✅ Прошли треки</div><div class="metric-value" style="color: var(--success);">7</div><div class="metric-sub trend-up">↑ 58% команды</div></div>
+        <div class="metric"><div class="metric-label">⚠️ Отстают</div><div class="metric-value" style="color: var(--danger);">3</div><div class="metric-sub trend-down">просрочили дедлайн</div></div>
+        <div class="metric"><div class="metric-label">📈 Средний балл</div><div class="metric-value">78%</div><div class="metric-sub trend-up">↑ 4% к прошлому месяцу</div></div>
+        <div class="metric"><div class="metric-label">⏱ Время на обучение</div><div class="metric-value">4.2<span style="font-size: 14px; color: var(--text-dim);"> ч</span></div><div class="metric-sub">в среднем на сотрудника</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📋 Матрица «сотрудник × курс»</div>
+          <button class="btn btn-primary" onclick="showToast('📥 Отчёт выгружен в Excel')">📥 Экспорт в Excel</button>
+        </div>
+        <div class="matrix-wrap"><table class="matrix" id="matrix"></table></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">🎯 Топ ошибок команды</div></div>
+        <div id="errors"></div>
+      </div>
+    </section>
+
+    <!-- EDITOR -->
+    <section class="page" id="page-editor">
+      <h1 class="page-title">✏️ Редактор курса: «Масса и стоимость»</h1>
+      <p class="page-sub">Методолог · Трек «Новичок» · Черновик</p>
+
+      <div class="editor-layout">
+        <aside class="card" style="padding: 14px;">
+          <div style="font-size: 12px; color: var(--text-dim); margin-bottom: 10px; font-weight: 600; text-transform: uppercase;">Структура курса</div>
+          <div class="tree-item tree-level-1"><span>📦</span><span>М4: Масса и стоимость</span><span class="tree-status draft">●</span></div>
+          <div class="tree-item tree-level-2"><span>📄</span><span>Урок 1: Теоретическая масса</span><span class="tree-status published">✓</span></div>
+          <div class="tree-item tree-level-2 active"><span>📄</span><span>Урок 2: Формулы расчёта</span><span class="tree-status draft">●</span></div>
+          <div class="tree-item tree-level-2"><span>📄</span><span>Урок 3: Расчёт стоимости</span><span class="tree-status draft">●</span></div>
+          <div class="tree-item tree-level-1"><span>🧪</span><span>Тест М4</span></div>
+        </aside>
+
+        <div>
+          <div class="card">
+            <div style="font-size: 12px; color: var(--text-dim); margin-bottom: 4px;">Модуль 4 · Урок 2</div>
+            <h2 style="font-size: 20px; margin-bottom: 16px;">Формулы расчёта массы</h2>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
+              <span class="meta-chip">📄 Текст + видео</span>
+              <span class="meta-chip">⏱ ~12 мин</span>
+              <span class="meta-chip" style="color: var(--warning);">● Черновик</span>
+            </div>
+          </div>
+
+          <div class="block">
+            <div class="block-head">
+              <span class="block-type">Текст</span>
+              <span style="flex: 1; font-weight: 500;">Формула массы листа</span>
+              <button class="btn btn-ghost" style="padding: 4px 8px;">⋮</button>
+            </div>
+            <div class="block-body">
+              <p>Основная формула для листового проката:</p>
+              <div class="formula">m = (a · b · s · ρ) / 10⁹</div>
+              <p>где a — длина, b — ширина, s — толщина (в мм), ρ — плотность (кг/м³).</p>
+              <p><b>Пример:</b> лист 1500×6000×4 мм → m = 282,6 кг</p>
+            </div>
+          </div>
+
+          <div class="block">
+            <div class="block-head">
+              <span class="block-type">Видео</span>
+              <span style="flex: 1; font-weight: 500;">Разбор примера</span>
+              <button class="btn btn-ghost" style="padding: 4px 8px;">⋮</button>
+            </div>
+            <div class="block-body">
+              <div style="background: var(--bg); padding: 20px; border-radius: 8px; text-align: center;">
+                <div style="font-size: 30px;">▶️</div>
+                <div style="color: var(--text-dim); font-size: 13px; margin-top: 6px;">4:32 · https://example.com/video.mp4</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="block">
+            <div class="block-head">
+              <span class="block-type">PDF</span>
+              <span style="flex: 1; font-weight: 500;">Таблица плотностей</span>
+              <button class="btn btn-ghost" style="padding: 4px 8px;">⋮</button>
+            </div>
+            <div class="block-body">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 40px; height: 48px; background: rgba(239,68,68,0.15); color: var(--danger); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 700;">PDF</div>
+                <div><div style="font-weight: 500;">Плотности_материалов.pdf</div><div style="font-size: 12px; color: var(--text-dim);">245 КБ</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="border: 1px dashed var(--border); border-radius: 10px; padding: 14px; text-align: center; color: var(--text-dim); cursor: pointer;" onclick="showToast('Добавить блок')">
+            + Добавить блок: Текст · Картинка · Видео · PDF · Чек-лист
+          </div>
+
+          <div style="display: flex; gap: 8px; margin-top: 20px; justify-content: flex-end;">
+            <button class="btn btn-secondary" onclick="showToast('💾 Черновик сохранён')">💾 Сохранить черновик</button>
+            <button class="btn btn-primary" onclick="showToast('🚀 Урок опубликован')">🚀 Опубликовать</button>
+          </div>
+        </div>
+
+        <aside class="card" style="padding: 16px;">
+          <div style="font-size: 12px; color: var(--text-dim); margin-bottom: 12px; font-weight: 600; text-transform: uppercase;">Свойства блока</div>
+          <div class="form-group"><label class="form-label">Тип блока</label><input type="text" class="form-input" value="Текст с иллюстрациями" readonly></div>
+          <div class="form-group"><label class="form-label">Заголовок</label><input type="text" class="form-input" value="Формула массы листа"></div>
+          <div class="form-group">
+            <label class="form-label">Настройки</label>
+            <div style="background: var(--bg); padding: 10px; border-radius: 6px; margin-bottom: 6px; display: flex; justify-content: space-between; font-size: 13px;"><span>Обязательный урок</span><span style="color: var(--accent);">✓</span></div>
+            <div style="background: var(--bg); padding: 10px; border-radius: 6px; margin-bottom: 6px; display: flex; justify-content: space-between; font-size: 13px;"><span>Мобильная версия</span><span style="color: var(--accent);">✓</span></div>
+            <div style="background: var(--bg); padding: 10px; border-radius: 6px; display: flex; justify-content: space-between; font-size: 13px;"><span>Показывать шаги</span><span style="color: var(--accent);">✓</span></div>
+          </div>
+          <div class="form-group"><label class="form-label">Связанный тест</label><select class="form-select"><option>Тест: Масса и стоимость (М4)</option></select></div>
+          <div class="form-group"><label class="form-label">Теги</label><input type="text" class="form-input" value="масса, лист, формула"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- QUESTION BANK -->
+    <section class="page" id="page-bank">
+      <h1 class="page-title">🏦 Банк вопросов</h1>
+      <p class="page-sub">Всего вопросов: <b id="bankTotal">0</b> · Фильтр: <span id="bankFilter" style="color: var(--accent);">все модули</span></p>
+
+      <div class="card" style="margin-bottom: 16px;">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+          <input type="text" class="form-input" id="bankSearch" aria-label="Поиск по тексту вопроса" placeholder="🔍 Поиск по тексту вопроса..." style="flex: 1; min-width: 200px;" oninput="renderBank()">
+          <select class="form-select" id="bankModule" aria-label="Фильтр по модулю" style="width: auto;" onchange="renderBank()">
+            <option value="all">Все модули</option>
+            <option value="m1">М1. Рынок металла</option>
+            <option value="m2">М2. Виды проката</option>
+            <option value="m3">М3. Марки стали</option>
+            <option value="m4">М4. Масса и стоимость</option>
+            <option value="m5">М5. Работа с заявкой</option>
+            <option value="m6">М6. Сделка и документы</option>
+          </select>
+          <select class="form-select" id="bankType" aria-label="Фильтр по типу вопроса" style="width: auto;" onchange="renderBank()">
+            <option value="all">Все типы</option>
+            <option value="single">Один ответ</option>
+            <option value="multi">Несколько ответов</option>
+            <option value="match">Соответствие</option>
+            <option value="number">Числовой ответ</option>
+          </select>
+          <button class="btn btn-primary" onclick="showToast('➕ Новый вопрос (в разработке)')">+ Добавить вопрос</button>
+        </div>
+      </div>
+
+      <div id="bankList"></div>
+    </section>
+
+    <!-- PILOT -->
+    <section class="page" id="page-pilot">
+      <h1 class="page-title">🚀 Пилот: Демо-данные</h1>
+      <p class="page-sub">Марки стали и продуктовая линейка для запуска · цены условные, в КП не использовать</p>
+
+      <div class="pilot-grid">
+        <div class="pilot-card">
+          <h3>🔷 Углеродистые стали</h3>
+          <ul class="pilot-list">
+            <li><span>Ст3сп</span><span class="val">ГОСТ 380-2005</span></li>
+            <li><span>Сталь 20</span><span class="val">ГОСТ 1050-2013</span></li>
+            <li><span>Сталь 35</span><span class="val">ГОСТ 1050-2013</span></li>
+            <li><span>Сталь 45</span><span class="val">ГОСТ 1050-2013</span></li>
+          </ul>
+        </div>
+
+        <div class="pilot-card">
+          <h3>🟢 Низколегированные</h3>
+          <ul class="pilot-list">
+            <li><span>09Г2С</span><span class="val">ГОСТ 19281-2014</span></li>
+            <li><span>17Г1С</span><span class="val">ГОСТ 19281-2014</span></li>
+            <li><span>10ХСНД</span><span class="val">ГОСТ 19281-2014</span></li>
+          </ul>
+        </div>
+
+        <div class="pilot-card">
+          <h3>🔶 Нержавеющие стали</h3>
+          <ul class="pilot-list">
+            <li><span>12Х18Н10Т</span><span class="val">AISI 321</span></li>
+            <li><span>08Х18Н10</span><span class="val">AISI 304</span></li>
+            <li><span>06Х18Н11</span><span class="val">AISI 304L</span></li>
+            <li><span>10Х17Н13М2Т</span><span class="val">AISI 316Ti</span></li>
+            <li><span>12Х13</span><span class="val">AISI 410</span></li>
+          </ul>
+        </div>
+
+        <div class="pilot-card">
+          <h3>📦 Виды проката</h3>
+          <ul class="pilot-list">
+            <li><span>Лист г/к</span><span class="val">ГОСТ 19903</span></li>
+            <li><span>Арматура А500С</span><span class="val">ГОСТ 34028</span></li>
+            <li><span>Круг стальной</span><span class="val">ГОСТ 2590</span></li>
+            <li><span>Уголок</span><span class="val">ГОСТ 8509</span></li>
+            <li><span>Швеллер</span><span class="val">ГОСТ 8240</span></li>
+            <li><span>Балка двутавровая</span><span class="val">СТО АСЧМ 20</span></li>
+          </ul>
+        </div>
+
+        <div class="pilot-card">
+          <h3>💰 Демо-цены (условные)</h3>
+          <ul class="pilot-list">
+            <li><span>Лист г/к Ст3сп 4 мм</span><span class="val">75 000 ₽/т</span></li>
+            <li><span>Арматура А500С Ø12</span><span class="val">62 000 ₽/т</span></li>
+            <li><span>Балка 20Б1</span><span class="val">85 000 ₽/т</span></li>
+            <li><span>Нерж. лист AISI 304</span><span class="val">320 000 ₽/т</span></li>
+          </ul>
+        </div>
+
+        <div class="pilot-card">
+          <h3>📅 План пилота</h3>
+          <ul class="pilot-list">
+            <li><span>Запуск</span><span class="val">01.12.2026</span></li>
+            <li><span>Трек «Новичок»</span><span class="val">14 дней</span></li>
+            <li><span>Промежуточный срез</span><span class="val">15.12.2026</span></li>
+            <li><span>Трек «Опытный»</span><span class="val">21 день</span></li>
+            <li><span>Итоги пилота</span><span class="val">31.12.2026</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRESENTATION -->
+    <section class="page" id="page-presentation">
+      <h1 class="page-title">📽 Презентация для заказчика</h1>
+      <p class="page-sub">СДО «МеталлАкадемия» · Версия 1 · 8 слайдов</p>
+
+      <div class="pres-wrap" id="presWrap">
+        <div class="slide slide-cover">
+          <div class="slide-num">01 / 08</div>
+          <div class="logo-big">⚙</div>
+          <h2 class="slide-h1">МеталлАкадемия</h2>
+          <p class="lead">Система дистанционного обучения для менеджеров по продажам металлопроката</p>
+          <div style="color: var(--text-dim); font-size: 14px;">Версия 1 · Декабрь 2026</div>
+        </div>
+
+        <div class="slide">
+          <div class="slide-num">02 / 08</div>
+          <h2>🎯 Зачем нужна СДО</h2>
+          <ul>
+            <li>Единая база знаний: марки стали, ГОСТы, сортамент, расчёты</li>
+            <li>Сократить время выхода новичка на самостоятельные продажи</li>
+            <li>Отработать переговоры на сценариях до реальных звонков</li>
+            <li>Измерять знания тестами и показывать результат руководителю</li>
+          </ul>
+        </div>
+
+        <div class="slide">
+          <div class="slide-num">03 / 08</div>
+          <h2>👥 Четыре роли в системе</h2>
+          <div class="slide-stats">
+            <div class="slide-stat"><div class="num">👤</div><div class="lbl">Ученик<br><span style="font-size: 12px;">Менеджер</span></div></div>
+            <div class="slide-stat"><div class="num">👔</div><div class="lbl">Руководитель<br><span style="font-size: 12px;">РОП</span></div></div>
+            <div class="slide-stat"><div class="num">✏️</div><div class="lbl">Методолог<br><span style="font-size: 12px;">Автор обучения</span></div></div>
+            <div class="slide-stat"><div class="num">⚙</div><div class="lbl">Администратор<br><span style="font-size: 12px;">ИТ / HR</span></div></div>
+          </div>
+        </div>
+
+        <div class="slide">
+          <div class="slide-num">04 / 08</div>
+          <h2>📚 Два трека обучения</h2>
+          <ul>
+            <li><b class="highlight">«Новичок»</b> — 6 модулей: рынок, прокат, марки, масса, заявка, сделка</li>
+            <li><b class="highlight">«Опытный»</b> — отдельная программа: возражения, тендеры, допродажи, риски, логистика</li>
+            <li>Банк из 30+ вопросов с 4 типами (один/несколько/соответствие/число)</li>
+            <li>Тесты с проходным баллом 80% и разбором ошибок</li>
+          </ul>
+        </div>
+
+        <div class="slide">
+          <div class="slide-num">05 / 08</div>
+          <h2>🎯 Тренажёр переговоров</h2>
+          <ul>
+            <li>2 сценария: «Нужна арматура» (новичок) и «У конкурента дешевле» (опытный)</li>
+            <li>Каждый ответ оценивается от 0 до 2 баллов</li>
+            <li>Комментарий после каждого шага + рекомендация урока</li>
+            <li>Проходной балл: 3 из 4 для новичка, 4 из 4 для опытного</li>
+          </ul>
+        </div>
+
+        <div class="slide">
+          <div class="slide-num">06 / 08</div>
+          <h2>🔧 Рабочие инструменты</h2>
+          <div class="slide-stats">
+            <div class="slide-stat"><div class="num">📖</div><div class="lbl">Справочник<br><span style="font-size: 12px;">12 марок стали</span></div></div>
+            <div class="slide-stat"><div class="num">⚖</div><div class="lbl">Калькулятор<br><span style="font-size: 12px;">8 видов проката</span></div></div>
+            <div class="slide-stat"><div class="num">📊</div><div class="lbl">Отчёты<br><span style="font-size: 12px;">Матрица команда × курс</span></div></div>
+          </div>
+          <p style="margin-top: 20px; color: var(--text-dim);">Калькулятор считает по 8 видам проката. Формулы из ТЗ проверены на эталонных примерах: лист 282,6 кг, арматура Ø12×11,7 м ≈ 10,4 кг.</p>
+        </div>
+
+        <div class="slide">
+          <div class="slide-num">07 / 08</div>
+          <h2>🛠 Технологическая основа</h2>
+          <ul>
+            <li>Платформа: собственный портал (WordPress + LMS) или модуль обучения в Битрикс24 — выбор за заказчиком</li>
+            <li>Кастомный калькулятор, справочник и тренажёр на JS</li>
+            <li>Хранение данных в РФ · HTTPS · 152-ФЗ</li>
+            <li>Мобильная адаптация · доступ из дома</li>
+            <li>Бюджет и сроки: <b class="highlight">после утверждения ТЗ</b> и выбора платформы</li>
+          </ul>
+        </div>
+
+        <div class="slide slide-cover">
+          <div class="slide-num">08 / 08</div>
+          <h2>🚀 Следующие шаги</h2>
+          <ul>
+            <li>Утвердить ТЗ и продуктовую линейку</li>
+            <li>Согласовать открытые вопросы (число пользователей, НДС, Битрикс24)</li>
+            <li>Запустить пилот на одной команде (12 человек)</li>
+            <li>Срок пилота: <b class="highlight">31 декабря 2026</b></li>
+          </ul>
+          <div style="margin-top: 30px; padding: 16px; background: rgba(249,115,22,0.1); border-radius: 10px; text-align: center;">
+            <div style="font-size: 16px; font-weight: 600;">Готовы начать? Давайте созвонимся на этой неделе.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Навигация презентации -->
+      <div class="pres-controls">
+        <button class="pres-arrow" id="presPrev" onclick="presGo(-1)">←</button>
+        <div class="pres-counter"><b id="presCurrent">1</b> / <span id="presTotal">8</span></div>
+        <button class="pres-arrow" id="presNext" onclick="presGo(1)">→</button>
+      </div>
+      <div class="pres-dots" id="presDots"></div>
+      <div class="pres-hint">Навигация: <kbd>←</kbd> <kbd>→</kbd> или <kbd>Space</kbd> · клик по точкам · <kbd>Home</kbd> / <kbd>End</kbd></div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastIcon">✓</span><span id="toastText">Готово</span></div>
+
+<script>
+  // ===== ROUTER =====
+  const navConfig = {
+    student: [
+      { group: 'Обучение', items: [
+        { id: 'dashboard', icon: '🏠', label: 'Главная' },
+        { id: 'lesson', icon: '📚', label: 'Мои курсы' },
+        { id: 'tests', icon: '📝', label: 'Мои тесты', badge: '1' },
+        { id: 'scenario', icon: '🎯', label: 'Тренажёр' }
+      ]},
+      { group: 'Инструменты', items: [
+        { id: 'ref', icon: '📖', label: 'Справочник' },
+        { id: 'calc', icon: '⚖', label: 'Калькулятор' }
+      ]}
+    ],
+    manager: [
+      { group: 'Команда', items: [
+        { id: 'dashboard', icon: '🏠', label: 'Главная' },
+        { id: 'report', icon: '📊', label: 'Отчёт по команде' }
+      ]}
+    ],
+    methodist: [
+      { group: 'Контент', items: [
+        { id: 'dashboard', icon: '🏠', label: 'Главная' },
+        { id: 'editor', icon: '✏️', label: 'Редактор курсов' },
+        { id: 'bank', icon: '🏦', label: 'Банк вопросов' },
+        { id: 'ref', icon: '📖', label: 'Справочник' },
+        { id: 'calc', icon: '⚖', label: 'Калькулятор' }
+      ]}
+    ],
+    admin: [
+      { group: 'Управление', items: [
+        { id: 'dashboard', icon: '🏠', label: 'Главная' },
+        { id: 'report', icon: '📊', label: 'Отчёты' },
+        { id: 'editor', icon: '✏️', label: 'Редактор' },
+        { id: 'bank', icon: '🏦', label: 'Банк вопросов' }
+      ]},
+      { group: 'Проект (только для владельца)', items: [
+        { id: 'pilot', icon: '🚀', label: 'Пилот' },
+        { id: 'presentation', icon: '📽', label: 'Презентация' }
+      ]}
+    ]
+  };
+
+  const userNames = {
+    student: { name: 'Алексей П.', avatar: 'АП' },
+    manager: { name: 'Ирина К. (РОП)', avatar: 'ИК' },
+    methodist: { name: 'Ольга С. (методист)', avatar: 'ОС' },
+    admin: { name: 'Дмитрий В. (ИТ)', avatar: 'ДВ' }
+  };
+
+  const staffDash = {
+    manager: { title: 'Привет, Ирина 👋', sub: '3 сотрудника просрочили дедлайн', cards: [
+      { icon: '📊', label: 'Отчёт по команде', sub: 'Матрица «сотрудник × курс»', page: 'report' } ] },
+    methodist: { title: 'Привет, Ольга 👋', sub: 'Курс «Масса и стоимость» — черновик', cards: [
+      { icon: '✏️', label: 'Редактор курсов', sub: 'Продолжить черновик', page: 'editor' },
+      { icon: '🏦', label: 'Банк вопросов', sub: '__BANK__', page: 'bank' },
+      { icon: '📖', label: 'Справочник', sub: '12 марок стали', page: 'ref' },
+      { icon: '⚖', label: 'Калькулятор', sub: '8 видов проката', page: 'calc' } ] },
+    admin: { title: 'Привет, Дмитрий 👋', sub: 'Управление порталом', cards: [
+      { icon: '📊', label: 'Отчёты', sub: 'По команде и модулям', page: 'report' },
+      { icon: '✏️', label: 'Редактор', sub: 'Курсы и уроки', page: 'editor' },
+      { icon: '🏦', label: 'Банк вопросов', sub: '__BANK__', page: 'bank' },
+      { icon: '🚀', label: 'Пилот', sub: 'Демо-данные', page: 'pilot' },
+      { icon: '📽', label: 'Презентация', sub: 'Для заказчика', page: 'presentation' } ] }
+  };
+
+  let currentRole = 'student';
+  let currentPage = 'dashboard';
+
+  function isAllowed(page) {
+    return page === 'quiz' && currentRole === 'student' ||
+      navConfig[currentRole].some(g => g.items.some(i => i.id === page));
+  }
+
+  function switchRole(role, btn) {
+    currentRole = role;
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('userName').textContent = userNames[role].name;
+    document.getElementById('userAvatar').textContent = userNames[role].avatar;
+    renderSidebar();
+    if (!isAllowed(currentPage)) navigate('dashboard');
+    else if (currentPage === 'dashboard') renderDashboard();
+  }
+
+  function renderSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const nav = navConfig[currentRole];
+    sidebar.setAttribute('aria-label', 'Основное меню');
+    sidebar.innerHTML = nav.map(group => `
+      <div class="nav-group">
+        <div class="nav-group-title">${group.group}</div>
+        ${group.items.map(item => `
+          <a class="nav-item ${currentPage === item.id ? 'active' : ''}" href="#${item.id}" ${currentPage === item.id ? 'aria-current="page"' : ''}>
+            <span class="nav-icon" aria-hidden="true">${item.icon}</span>
+            <span>${item.label}</span>
+            ${item.badge ? `<span class="nav-badge">${item.badge}</span>` : ''}
+          </a>
+        `).join('')}
+      </div>
+    `).join('');
+  }
+
+  function pageFromHash() {
+    const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+    return document.getElementById('page-' + h) ? h : 'dashboard';
+  }
+
+  // навигация через адрес (#page): работает кнопка «Назад», на страницу можно дать ссылку
+  function navigate(page) {
+    if (pageFromHash() === page && location.hash.replace(/^#\/?/, '') === page) renderPage(page);
+    else location.hash = page;
+  }
+
+  function renderDashboard() {
+    const title = document.getElementById('dashTitle');
+    const sub = document.getElementById('dashSub');
+    const stu = document.getElementById('dashStudent');
+    const staff = document.getElementById('dashStaff');
+    const d = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const date = d.charAt(0).toUpperCase() + d.slice(1);
+    if (currentRole === 'student') {
+      title.textContent = 'Привет, Алексей 👋';
+      sub.textContent = date + ' · У тебя 1 просроченный тест';
+      stu.hidden = false; staff.hidden = true; staff.innerHTML = '';
+      return;
+    }
+    const c = staffDash[currentRole];
+    title.textContent = c.title;
+    sub.textContent = date + ' · ' + c.sub;
+    stu.hidden = true; staff.hidden = false;
+    staff.innerHTML = '<div class="grid grid-4">' + c.cards.map(k => `
+      <button type="button" class="quick-btn" onclick="navigate('${k.page}')">
+        <div class="q-icon" aria-hidden="true">${k.icon}</div>
+        <div>${k.label}<br><span style="color: var(--text-dim); font-size: 12px; font-weight: 400;">${k.sub === '__BANK__' ? questionBank.length + ' вопросов' : k.sub}</span></div>
+      </button>`).join('') + '</div>';
+  }
+
+  function renderPage(page) {
+    if (page === 'quiz' && !quizState) page = 'tests';
+    if (!isAllowed(page)) page = 'dashboard';
+    currentPage = page;
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const target = document.getElementById('page-' + page);
+    if (target) target.classList.add('active');
+    renderSidebar();
+    window.scrollTo(0, 0);
+
+    if (page === 'dashboard') renderDashboard();
+    if (page === 'scenario') showScenarioPicker();
+    if (page === 'calc') initCalc();
+    if (page === 'ref') initRef();
+    if (page === 'report') initReport();
+    if (page === 'bank') renderBank();
+    if (page === 'presentation') initPresentation();
+
+    const h = target && target.querySelector('h1');
+    if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+  }
+
+  // ===== ДОСТУПНОСТЬ: клавиатура, подписи =====
+  const NATIVE_TAGS = ['A', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'LABEL', 'SUMMARY'];
+  let _labelId = 0;
+  function a11yEnhance() {
+    document.querySelectorAll('[onclick],.product-tab,.filter-chip').forEach(el => {
+      if (NATIVE_TAGS.includes(el.tagName)) return;
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+      if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+    });
+    document.querySelectorAll('[title]:not([aria-label])').forEach(el => el.setAttribute('aria-label', el.getAttribute('title')));
+    document.querySelectorAll('.form-group').forEach(g => {
+      const l = g.querySelector('label.form-label');
+      const c = g.querySelector('input,select,textarea');
+      if (l && c && !l.htmlFor) { if (!c.id) c.id = 'f' + (++_labelId); l.htmlFor = c.id; }
+    });
+  }
+  document.addEventListener('keydown', e => {
+    const t = e.target;
+    if ((e.key === 'Enter' || e.key === ' ') && t.getAttribute && t.getAttribute('role') === 'button' && !NATIVE_TAGS.includes(t.tagName)) {
+      e.preventDefault();
+      t.click();
+    }
+  });
+
+  window.addEventListener('hashchange', () => renderPage(pageFromHash()));
+
+  function markLessonDone() {
+    const it = document.querySelector('.lesson-item.active');
+    if (it) {
+      it.classList.remove('active');
+      it.classList.add('done');
+      const ch = it.querySelector('.lesson-check');
+      ch.textContent = '✓';
+      ch.removeAttribute('style');
+    }
+    showToast('✓ Урок отмечен как пройденный');
+  }
+
+  // ===== SCENARIOS =====
+  const scenarios = {
+    newbie: {
+      title: '«Нужна арматура»', level: 'Новичок', passScore: 3, recommend: 'Модуль 5 · Урок 1 «Как выяснить потребность»',
+      steps: [
+        {
+          client: 'Нужна арматура.',
+          options: [
+            { text: '«Какой диаметр и сколько тонн?»', score: 1, comment: 'Вопрос по делу, но неясно, для чего нужен металл. Без понимания применения можно ошибиться с классом арматуры.' },
+            { text: '«Для чего нужна арматура: фундамент, плита, колонны? Диаметр и класс указаны в проекте?»', score: 2, comment: 'Отлично! Выяснено применение и требования проекта — так можно точно подобрать товар и класс арматуры.' },
+            { text: '«У нас есть всё, высылаем прайс?»', score: 0, comment: 'Прайс до выяснения потребности не приближает к сделке. Клиент получит нерелевантное предложение.' }
+          ]
+        },
+        {
+          client: 'Под фундамент склада, диаметр уточню у прораба.',
+          options: [
+            { text: '«Когда металл должен быть на объекте?»', score: 2, comment: 'Срок показывает, насколько важна поставка и есть ли риск простоя. Это сильный вопрос.' },
+            { text: '«Тогда давайте сразу посчитаю по самой дешёвой позиции»', score: 0, comment: 'Цена до понимания задачи — ошибка. Диаметр ещё не известен, считать нечего.' },
+            { text: '«Вы точно будете брать у нас?»', score: 0, comment: 'Давление на закрытие слишком рано. Клиент ещё не получил ценность.' }
+          ]
+        }
+      ]
+    },
+    senior: {
+      title: '«У конкурента дешевле»', level: 'Опытный', passScore: 4, recommend: 'Трек «Опытный» · «Работа с возражениями о цене»',
+      steps: [
+        {
+          client: 'У конкурента та же позиция дешевле.',
+          options: [
+            { text: '«Давайте снижу цену»', score: 0, comment: 'Уступка без выяснения причины обесценивает предложение. Клиент поймёт, что можно давить дальше.' },
+            { text: '«По каким параметрам сравниваете: марка, ГОСТ, срок, условия оплаты?»', score: 2, comment: 'Сначала выясняется, что именно сравнивает клиент. Часто оказывается, что сравнивают разное.' },
+            { text: '«У нас лучшее качество»', score: 0, comment: 'Общее утверждение без доказательств. Клиент не поверит без конкретики.' }
+          ]
+        },
+        {
+          client: 'Марка и ГОСТ те же, но срок у конкурента дольше.',
+          options: [
+            { text: '«Что происходит на объекте или производстве, если металл приезжает позже?»', score: 2, comment: 'Клиент сам оценивает цену задержки, и разница в цене перестаёт быть главным аргументом.' },
+            { text: '«Отправлю вам сертификаты»', score: 1, comment: 'Полезно, но не отвечает на возражение о сроке. Сертификаты у всех одинаковые.' },
+            { text: '«Тогда выгоднее брать у нас»', score: 0, comment: 'Давление без аргументов. Клиент назвал причину — срок, а ответа на неё нет. Сначала выясните, чем для него опасна задержка.' }
+          ]
+        }
+      ]
+    }
+  };
+
+  let currentScenario = 'newbie';
+  let scStep = 0, scScore = 0;
+
+  function showScenarioPicker() {
+    const wrap = document.getElementById('scenarioWrap');
+    wrap.innerHTML = `
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+        <div class="card" style="cursor: pointer;" onclick="initScenario('newbie')">
+          <div style="font-size: 40px; margin-bottom: 12px;">🔰</div>
+          <h3 style="margin-bottom: 8px;">«Нужна арматура»</h3>
+          <div style="color: var(--text-dim); font-size: 13px; margin-bottom: 12px;">Уровень: <b style="color: var(--accent);">Новичок</b></div>
+          <div style="font-size: 13px; line-height: 1.5; color: var(--text-dim);">Клиент звонит и говорит «нужна арматура». Выясни потребность, узнай сроки.</div>
+          <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-dim);">2 шага · порог 3/4 баллов</div>
+        </div>
+        <div class="card" style="cursor: pointer;" onclick="initScenario('senior')">
+          <div style="font-size: 40px; margin-bottom: 12px;">💼</div>
+          <h3 style="margin-bottom: 8px;">«У конкурента дешевле»</h3>
+          <div style="color: var(--text-dim); font-size: 13px; margin-bottom: 12px;">Уровень: <b style="color: var(--accent);">Опытный</b></div>
+          <div style="font-size: 13px; line-height: 1.5; color: var(--text-dim);">Клиент говорит, что у конкурента та же позиция дешевле. Отработай возражение.</div>
+          <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-dim);">2 шага · порог 4/4 баллов</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function initScenario(key) {
+    currentScenario = key;
+    scStep = 0; scScore = 0;
+    renderScenarioStep();
+  }
+
+  function renderScenarioStep() {
+    const wrap = document.getElementById('scenarioWrap');
+    const sc = scenarios[currentScenario];
+    if (scStep >= sc.steps.length) {
+      const passed = scScore >= sc.passScore;
+      wrap.innerHTML = `
+        <div class="card" style="text-align: center; padding: 40px;">
+          <div style="font-size: 50px; margin-bottom: 16px;">${passed ? '🎉' : '💪'}</div>
+          <h2 style="margin-bottom: 8px;">${passed ? 'Сценарий пройден!' : 'Почти получилось'}</h2>
+          <p style="color: var(--text-dim); margin-bottom: 20px;">Ты набрал ${scScore} из ${sc.steps.length * 2} баллов. Порог: ${sc.passScore}.</p>
+          <div style="display: inline-flex; align-items: baseline; gap: 6px; padding: 16px 28px; background: var(--bg); border-radius: 14px; margin-bottom: 20px;">
+            <span style="font-size: 36px; font-weight: 700; color: var(--accent);">${scScore}</span>
+            <span style="color: var(--text-dim);">/ ${sc.steps.length * 2}</span>
+          </div>
+          ${!passed ? `<p style="color: var(--text-dim); margin-bottom: 20px;">💡 Рекомендуем повторить: <b>${sc.recommend}</b></p>` : ''}
+          <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="initScenario('${currentScenario}')">🔄 Пройти ещё раз</button>
+            <button class="btn btn-secondary" onclick="showScenarioPicker()">← К списку сценариев</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+    const step = sc.steps[scStep];
+    wrap.innerHTML = `
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+        <div style="font-size: 13px; color: var(--text-dim);">🎯 <b style="color: var(--text);">${sc.title}</b> · <b style="color: var(--accent);">${sc.level}</b></div>
+        <div style="font-size: 13px; color: var(--text-dim);">Шаг ${scStep + 1}/${sc.steps.length} · <b style="color: var(--text);">${scScore}</b> баллов</div>
+      </div>
+      <div class="progress-bar" style="margin-bottom: 20px;"><div class="progress-fill" style="width: ${(scStep/sc.steps.length)*100}%;"></div></div>
+      <div class="chat">
+        <div class="msg client"><div class="msg-avatar">К</div><div class="bubble">${step.client}</div></div>
+      </div>
+      <div class="options" id="scOptions">
+        ${step.options.map((o, i) => `
+          <button class="option" data-idx="${i}">
+            <span class="letter">${String.fromCharCode(65 + i)}</span>
+            <span>${o.text}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div id="scFeedback"></div>
+    `;
+    document.querySelectorAll('#scOptions .option').forEach(btn => {
+      btn.addEventListener('click', () => pickOption(parseInt(btn.dataset.idx)));
+    });
+  }
+
+  function pickOption(idx) {
+    const sc = scenarios[currentScenario];
+    const step = sc.steps[scStep];
+    const chosen = step.options[idx];
+    document.querySelectorAll('#scOptions .option').forEach((b, i) => {
+      b.disabled = true;
+      if (i === idx) b.classList.add('selected');
+    });
+    const bestIdx = step.options.reduce((b, o, i) => o.score > step.options[b].score ? i : b, 0);
+    if (idx !== bestIdx) document.querySelectorAll('#scOptions .option')[bestIdx].classList.add('best');
+
+    const chat = document.querySelector('#scenarioWrap .chat');
+    const msg = document.createElement('div');
+    msg.className = 'msg manager';
+    msg.innerHTML = `<div class="msg-avatar">Я</div><div class="bubble">${chosen.text}</div>`;
+    chat.appendChild(msg);
+
+    scScore += chosen.score;
+    const cls = chosen.score === 2 ? 'good' : chosen.score === 1 ? 'mid' : 'bad';
+    const lbl = chosen.score === 2 ? 'Отлично' : chosen.score === 1 ? 'Неплохо' : 'Слабо';
+
+    document.getElementById('scFeedback').innerHTML = `
+      <div class="feedback">
+        <div class="feedback-head">
+          <div style="font-weight: 600;">💬 Разбор ответа</div>
+          <div class="score-chip ${cls}">${lbl} · ${chosen.score}/2</div>
+        </div>
+        <div style="color: var(--text-dim); margin-bottom: 14px; line-height: 1.6;">${chosen.comment}</div>
+        <button class="btn btn-primary" onclick="scStep++; renderScenarioStep();">
+          ${scStep < sc.steps.length - 1 ? 'Дальше →' : 'Завершить ✓'}
+        </button>
+      </div>
+    `;
+  }
+
+  // ===== CALC =====
+  const calcFields = {
+    sheet: [{id:'a', label:'Длина a, мм', val:6000}, {id:'b', label:'Ширина b, мм', val:1500}, {id:'s', label:'Толщина s, мм', val:4}],
+    round: [{id:'d', label:'Диаметр d, мм', val:12}],
+    square: [{id:'a', label:'Сторона a, мм', val:20}],
+    pipe: [{id:'D', label:'Наруж. диаметр D, мм', val:57}, {id:'s', label:'Толщина стенки s, мм', val:3}],
+    angle: [{id:'sort', label:'Уголок', type:'select', options:['25×25×3','32×32×3','40×40×4','50×50×5','63×63×5','75×75×6','100×100×8']}],
+    channel: [{id:'sort', label:'Швеллер', type:'select', options:['5П','6.5П','8П','10П','12П','14П','16П','20П']}],
+    beam: [{id:'sort', label:'Балка', type:'select', options:['10Б1','12Б1','18Б1','20Б1','30Б1','35Б1']}],
+    rebar: [{id:'sort', label:'Диаметр арматуры, мм', type:'select', selected:'12', options:['6','8','10','12','14','16','18','20','22','25','28','32','36','40']}]
+  };
+  // масса 1 п.м., кг (ГОСТ 8509-93, ГОСТ 8240-97, СТО АСЧМ 20-93)
+  const sortMass = {
+    angle: {'25×25×3':1.12,'32×32×3':1.46,'40×40×4':2.42,'50×50×5':3.77,'63×63×5':4.81,'75×75×6':6.89,'100×100×8':12.25},
+    channel: {'5П':4.84,'6.5П':5.90,'8П':7.05,'10П':8.59,'12П':10.40,'14П':12.30,'16П':14.20,'20П':18.40},
+    beam: {'10Б1':8.1,'12Б1':8.7,'18Б1':15.4,'20Б1':22.4,'30Б1':32.9,'35Б1':38.9}
+  };
+  const calcNames = { sheet:'Лист', round:'Круг', square:'Квадрат', pipe:'Труба', angle:'Уголок', channel:'Швеллер', beam:'Балка', rebar:'Арматура' };
+  let calcType = 'sheet';
+  let lastCalc = null;
+
+  function initCalc() { renderCalcFields(); calculate(); }
+
+  function renderCalcFields() {
+    const c = document.getElementById('calcFields');
+    const list = calcFields[calcType];
+    const row = document.createElement('div');
+    row.className = 'form-row' + (list.length === 3 ? ' cols-3' : '');
+    row.style.marginBottom = '14px';
+    list.forEach(f => {
+      const g = document.createElement('div');
+      g.className = 'form-group';
+      if (f.type === 'select') {
+        g.innerHTML = `<label class="form-label" for="cf_${f.id}">${f.label}</label>
+          <select class="form-select" id="cf_${f.id}">${f.options.map(o => `<option${f.selected === o ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
+      } else {
+        g.innerHTML = `<label class="form-label" for="cf_${f.id}">${f.label}</label>
+          <input type="number" class="form-input" id="cf_${f.id}" value="${f.val || ''}" min="0" step="any">`;
+      }
+      row.appendChild(g);
+    });
+    c.innerHTML = '';
+    c.appendChild(row);
+    // у листа длина задаётся полем «a», отдельное поле L не нужно
+    document.getElementById('length').closest('.form-group').style.display = calcType === 'sheet' ? 'none' : '';
+  }
+
+  document.addEventListener('click', e => {
+    const tab = e.target.closest && e.target.closest('.product-tab');
+    if (tab) {
+      document.querySelectorAll('.product-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      calcType = tab.dataset.type;
+      renderCalcFields();
+      calculate();
+    }
+  });
+  ['input', 'change'].forEach(ev => document.addEventListener(ev, e => {
+    if (currentPage === 'calc' && e.target.closest && e.target.closest('#page-calc')) calculate();
+  }));
+
+  function num(id) {
+    const el = document.getElementById(id);
+    if (!el || el.value.trim() === '') return NaN;
+    return parseFloat(el.value.replace(',', '.'));
+  }
+
+  const fmt3 = v => v.toLocaleString('ru-RU', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const fmtRub = v => v.toLocaleString('ru-RU', { maximumFractionDigits: 0 }) + ' ₽';
+
+  function calculate() {
+    const rho = parseFloat(document.getElementById('material').value);
+    const qty = num('qty'), price = num('price'), vat = num('vat'), L = num('length');
+    const dimErr = [], priceErr = [];
+    const need = (v, what) => { if (!(v > 0)) dimErr.push('Укажите ' + what + ' больше нуля'); };
+    let m = 0, desc = '';
+
+    if (calcType === 'sheet') {
+      const a = num('cf_a'), b = num('cf_b'), s = num('cf_s');
+      need(a, 'длину a'); need(b, 'ширину b'); need(s, 'толщину s');
+      m = (a * b * s * rho) / 1e9;
+      desc = `Лист ${a}×${b}×${s} мм`;
+    } else if (calcType === 'round') {
+      const d = num('cf_d'); need(d, 'диаметр d'); need(L, 'длину L');
+      m = (Math.PI * d ** 2 / 4) * (L * rho / 1e9);
+      desc = `Круг Ø${d} мм, L ${L} мм`;
+    } else if (calcType === 'square') {
+      const a = num('cf_a'); need(a, 'сторону a'); need(L, 'длину L');
+      m = (a ** 2 * L * rho) / 1e9;
+      desc = `Квадрат ${a}×${a} мм, L ${L} мм`;
+    } else if (calcType === 'pipe') {
+      const D = num('cf_D'), s = num('cf_s');
+      need(D, 'наружный диаметр D'); need(s, 'толщину стенки s'); need(L, 'длину L');
+      if (D > 0 && s > 0 && 2 * s >= D) dimErr.push('Толщина стенки должна быть меньше половины наружного диаметра');
+      m = Math.PI * (D - s) * s * L * rho / 1e9;
+      desc = `Труба ${D}×${s} мм, L ${L} мм`;
+    } else if (calcType === 'rebar') {
+      const d = parseFloat(document.getElementById('cf_sort').value); need(L, 'длину L');
+      m = (Math.PI * d * d / 4) * rho / 1e6 * (L / 1000);
+      desc = `Арматура Ø${d} мм, L ${L} мм`;
+    } else {
+      const size = document.getElementById('cf_sort').value; need(L, 'длину L');
+      m = sortMass[calcType][size] * (L / 1000);
+      desc = `${calcNames[calcType]} ${size}, L ${L} мм`;
+    }
+    if (!(Number.isInteger(qty) && qty >= 1)) dimErr.push('Количество — целое число от 1');
+    if (!Number.isFinite(price) || price < 0) priceErr.push('Цена за тонну — число от 0');
+    if (!Number.isFinite(vat) || vat < 0 || vat > 100) priceErr.push('НДС — от 0 до 100%');
+
+    const set = (id, t) => { document.getElementById(id).textContent = t; };
+    const box = document.getElementById('calcError');
+    const msgs = dimErr.length ? dimErr : priceErr;
+    box.hidden = msgs.length === 0;
+    box.innerHTML = msgs.map(t => '⚠ ' + t).join('<br>');
+    lastCalc = null;
+
+    if (dimErr.length) {
+      ['massOne', 'massTotal', 'priceNoVat', 'priceTotal'].forEach(id => set(id, '—'));
+      return;
+    }
+    const mt = m * qty;
+    set('massOne', fmt3(m) + ' кг');
+    set('massTotal', fmt3(mt) + ' кг');
+    const matText = document.getElementById('material').selectedOptions[0].text.replace(/ \(.*\)$/, '');
+    let text = `${desc}, ${qty} шт.\nМатериал: ${matText}\nМасса партии (теор.): ${fmt3(mt)} кг`;
+    if (priceErr.length) {
+      set('priceNoVat', '—'); set('priceTotal', '—');
+    } else {
+      const pn = (mt / 1000) * price, pt = pn * (1 + vat / 100);
+      set('priceNoVat', fmtRub(pn));
+      set('priceTotal', fmtRub(pt));
+      text += `\nЦена: ${price.toLocaleString('ru-RU')} ₽/т без НДС\nСтоимость без НДС: ${fmtRub(pn)}\nСтоимость с НДС ${vat}%: ${fmtRub(pt)}`;
+    }
+    lastCalc = text;
+  }
+
+  function legacyCopy(t) {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    if (!ok) throw new Error('copy failed');
+  }
+
+  async function copyResult() {
+    if (!lastCalc) { showToast('Сначала задайте корректные параметры расчёта', 'error'); return; }
+    try {
+      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(lastCalc);
+      else legacyCopy(lastCalc);
+      showToast('📋 Скопировано в буфер обмена');
+    } catch (err) {
+      try { legacyCopy(lastCalc); showToast('📋 Скопировано в буфер обмена'); }
+      catch (err2) { showToast('Не удалось скопировать — выделите текст и скопируйте вручную', 'error'); }
+    }
+  }
+
+  // ===== REFERENCE =====
+  const refData = [
+    { id: 'st3', name: 'Ст3сп', gost: 'ГОСТ 380-2005', group: 'carbon', types: ['sheet', 'long', 'pipe'], density: 7850,
+      desc: 'Углеродистая сталь обыкновенного качества. Самая массовая строительная сталь. Спокойная — минимальное содержание газов.',
+      application: 'Строительные конструкции, арматура, швеллер, балка, лист, уголок, закладные детали',
+      composition: 'C: 0.14–0.22% · Mn: 0.40–0.65% · Si: 0.15–0.30% · S: ≤0.05% · P: ≤0.04%',
+      analogs: 'S235JR (EN), A36 (ASTM), Е235 (ISO)',
+      speech: '«Ст3сп — наша рабочая лошадка. Используется везде в строительстве. Недорогая, хорошо варится. Если клиенту не нужны особые свойства — начинайте с неё.»' },
+    { id: 'st20', name: 'Сталь 20', gost: 'ГОСТ 1050-2013', group: 'carbon', types: ['sheet', 'long', 'pipe'], density: 7850,
+      desc: 'Качественная углеродистая конструкционная сталь. Лучше обрабатывается, чем Ст3, сваривается без ограничений.',
+      application: 'Трубы ВГП и бесшовные, детали машин, валы, оси, крепёж, фланцы',
+      composition: 'C: 0.17–0.24% · Mn: 0.35–0.65% · Si: 0.17–0.37% · Cr: ≤0.25%',
+      analogs: 'C22 (EN), 1020 (ASTM), C22E (ISO)',
+      speech: '«Сталь 20 — качественный сорт. Из неё делают трубы и ответственные детали. Число 20 — это примерно 0,20% углерода.»' },
+    { id: 'st35', name: 'Сталь 35', gost: 'ГОСТ 1050-2013', group: 'carbon', types: ['long', 'pipe'], density: 7850,
+      desc: 'Конструкционная сталь между Ст20 и Ст45. Универсальное решение для деталей средней прочности.',
+      application: 'Крепёж, валы, оси, тяги, шестерни, звёздочки',
+      composition: 'C: 0.32–0.40% · Mn: 0.50–0.80% · Si: 0.17–0.37%',
+      analogs: 'C35 (EN), 1035 (ASTM)',
+      speech: '«Сталь 35 — золотая середина между 20 и 45. Прочнее 20-ки, но ещё неплохо варится. Универсальный вариант.»' },
+    { id: 'st45', name: 'Сталь 45', gost: 'ГОСТ 1050-2013', group: 'carbon', types: ['long'], density: 7850,
+      desc: 'Конструкционная углеродистая сталь средней прочности. После закалки и отпуска — высокая твёрдость.',
+      application: 'Валы, оси, шестерни, шпиндели, детали машин, работающие под нагрузкой',
+      composition: 'C: 0.42–0.50% · Mn: 0.50–0.80% · Si: 0.17–0.37%',
+      analogs: 'C45 (EN), 1045 (ASTM), C45E (ISO)',
+      speech: '«Сталь 45 — для нагруженных деталей: валы, оси, шестерни. Прочнее Ст20, но хуже варится.»' },
+    { id: '09g2s', name: '09Г2С', gost: 'ГОСТ 19281-2014', group: 'low', types: ['sheet', 'pipe'], density: 7850,
+      desc: 'Низколегированная сталь для конструкций, работающих при температуре до −70°C. Высокая свариваемость без подогрева.',
+      application: 'Конструкции в холодном климате (Сибирь, Крайний Север), мосты, сосуды под давлением',
+      composition: 'C: ≤0.12% · Mn: 1.30–1.70% · Si: 0.50–0.80%',
+      analogs: 'S355J2 (EN), A572 Gr.50 (ASTM), E355 (ISO)',
+      speech: '«09Г2С — сталь для Севера. Работает до −70°C. Если объект в Сибири, на Крайнем Севере, или это мост, или сосуд под давлением — предлагайте только её.»' },
+    { id: '17g1s', name: '17Г1С', gost: 'ГОСТ 19281-2014', group: 'low', types: ['pipe', 'sheet'], density: 7850,
+      desc: 'Низколегированная сталь для трубопроводов и сосудов под давлением. По назначению близка к 09Г2С.',
+      application: 'Магистральные нефте- и газопроводы, сосуды под давлением, котлы',
+      composition: 'C: 0.15–0.20% · Mn: 1.15–1.60% · Si: 0.40–0.60%',
+      analogs: 'S355 (EN), A516 Gr.70 (ASTM)',
+      speech: '«17Г1С — для труб и сосудов под давлением. Если клиент делает нефтепровод или газовую магистраль — это его марка.»' },
+    { id: '10хснд', name: '10ХСНД', gost: 'ГОСТ 19281-2014', group: 'low', types: ['sheet', 'long'], density: 7850,
+      desc: 'Низколегированная сталь повышенной коррозионной стойкости. Работает в агрессивных атмосферах без покраски.',
+      application: 'Мосты, строительные конструкции в промышленных районах, опоры ЛЭП',
+      composition: 'C: ≤0.12% · Si: 0.80–1.10% · Cr: 0.50–0.80% · Ni: 0.30–0.50% · Cu: 0.30–0.50%',
+      analogs: 'Corten A, S355J0WP (EN)',
+      speech: '«10ХСНД — сталь, которая сама себя защищает от ржавчины. Для мостов и объектов в промзоне без постоянной покраски.»' },
+    { id: '12x18', name: '12Х18Н10Т', gost: 'ГОСТ 5632-2014', group: 'stainless', types: ['sheet', 'long', 'pipe'], density: 7900,
+      desc: 'Аустенитная нержавеющая сталь с титаном. Титан защищает от межкристаллитной коррозии при сварке.',
+      application: 'Пищевое и химическое оборудование, ёмкости, трубы, детали печей',
+      composition: 'C: ≤0.12% · Cr: 17–19% · Ni: 9–12% · Ti: 5×C%–0.70%',
+      analogs: 'AISI 321, X6CrNiTi18-10 (EN), 1.4541',
+      speech: '«12Х18Н10Т — наша рабочая нержавейка. Аналог AISI 321. Титан защищает от коррозии при сварке. Для пищевого и химического оборудования.»' },
+    { id: '08x18', name: '08Х18Н10', gost: 'ГОСТ 5632-2014', group: 'stainless', types: ['sheet', 'long', 'pipe'], density: 7900,
+      desc: 'Самая распространённая аустенитная нержавеющая сталь. Без титана — дешевле, но при сварке нужна стабилизация.',
+      application: 'Пищевая промышленность, архитектура (фасады, перила), ёмкости для воды',
+      composition: 'C: ≤0.08% · Cr: 17–19% · Ni: 8–10%',
+      analogs: 'AISI 304, X5CrNi18-10 (EN), 1.4301',
+      speech: '«08Х18Н10 — это наш AISI 304. Самая ходовая нержавейка в мире. Для пищевой промышленности, фасадов, обычных ёмкостей.»' },
+    { id: '06x18', name: '06Х18Н11', gost: 'ГОСТ 5632-2014', group: 'stainless', types: ['sheet', 'pipe'], density: 7900,
+      desc: 'Сверхнизкоуглеродистая аустенитная сталь. Минимальный риск межкристаллитной коррозии после сварки.',
+      application: 'Сварные конструкции в агрессивных средах, химическое оборудование',
+      composition: 'C: ≤0.04% · Cr: 17–19% · Ni: 10–12%',
+      analogs: 'AISI 304L, X2CrNi18-9 (EN), 1.4306',
+      speech: '«06Х18Н11 — это AISI 304L. Буква L означает Low Carbon. Для сварных конструкций в агрессивной среде.»' },
+    { id: '10x17', name: '10Х17Н13М2Т', gost: 'ГОСТ 5632-2014', group: 'stainless', types: ['sheet', 'pipe'], density: 7900,
+      desc: 'Нержавеющая сталь с молибденом. Молибден даёт стойкость к хлоридам и морской воде.',
+      application: 'Химическое оборудование, морская среда, фармацевтика',
+      composition: 'C: ≤0.10% · Cr: 16–18% · Ni: 12–14% · Mo: 2–3% · Ti: ≤0.70%',
+      analogs: 'AISI 316Ti, X6CrNiMoTi17-12-2 (EN), 1.4571',
+      speech: '«10Х17Н13М2Т — это AISI 316Ti. Молибден даёт стойкость к хлоридам и морской воде. Если объект у моря или контакт с солёной водой — только она.»' },
+    { id: '12x13', name: '12Х13', gost: 'ГОСТ 5632-2014', group: 'stainless', types: ['long', 'sheet'], density: 7700,
+      desc: 'Мартенситная нержавеющая сталь. Магнитится, закаливается. Стойкость к слабым агрессивным средам.',
+      application: 'Ножевые изделия, хирургический инструмент, детали компрессоров, валы',
+      composition: 'C: 0.09–0.15% · Cr: 12–14%',
+      analogs: 'AISI 410, X12Cr13 (EN), 1.4006',
+      speech: '«12Х13 — это AISI 410. Она магнитится и закаливается. Для ножей, хирургического инструмента, деталей, где нужна твёрдость.»' }
+  ];
+
+  let refFilter = { group: 'all', type: 'all', search: '' };
+
+  function initRef() { renderRefList(); }
+
+  function setFilter(key, val, el) {
+    refFilter[key] = val;
+    el.parentElement.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    renderRefList();
+  }
+
+  function filterRef() {
+    refFilter.search = document.getElementById('refSearch').value.toLowerCase();
+    renderRefList();
+  }
+
+  function renderRefList() {
+    const list = document.getElementById('refList');
+    const filtered = refData.filter(r => {
+      if (refFilter.group !== 'all' && r.group !== refFilter.group) return false;
+      if (refFilter.type !== 'all' && !r.types.includes(refFilter.type)) return false;
+      if (refFilter.search) {
+        const s = refFilter.search;
+        const hay = (r.name + ' ' + r.gost + ' ' + r.desc + ' ' + r.application + ' ' + r.analogs).toLowerCase();
+        if (!hay.includes(s)) return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      list.innerHTML = '<div style="padding: 40px; text-align: center; color: var(--text-dim);">Ничего не найдено</div>';
+      return;
+    }
+
+    const groupLabels = { carbon: 'Углеродистая', low: 'Низколегированная', stainless: 'Нержавеющая' };
+    const groupClasses = { carbon: 'group-carbon', low: 'group-low', stainless: 'group-stainless' };
+
+    list.innerHTML = filtered.map(r => `
+      <div class="ref-card" onclick="showRefDetail('${r.id}')">
+        <div class="ref-card-head">
+          <div>
+            <div class="ref-card-title">${r.name}</div>
+            <div class="ref-card-gost">${r.gost} · ${groupLabels[r.group]}</div>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <span class="ref-tag ${groupClasses[r.group]}">${groupLabels[r.group]}</span>
+            <span class="ref-tag">ρ ${r.density}</span>
+          </div>
+        </div>
+        <div class="ref-card-desc">${r.desc}</div>
+      </div>
+    `).join('');
+  }
+
+  function showRefDetail(id) {
+    const r = refData.find(x => x.id === id);
+    if (!r) return;
+    const det = document.getElementById('refDetail');
+    det.innerHTML = `
+      <div class="ref-detail">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2>${r.name}</h2>
+            <div style="color: var(--text-dim); font-size: 13px;">${r.gost} · ${r.analogs}</div>
+          </div>
+          <button class="btn btn-secondary" onclick="document.getElementById('refDetail').innerHTML = ''">✕ Закрыть</button>
+        </div>
+        <div class="ref-section"><h3>📋 Описание</h3><p style="line-height: 1.6;">${r.desc}</p></div>
+        <div class="ref-section"><h3>🔬 Химический состав</h3><div style="background: var(--bg); padding: 12px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px;">${r.composition}</div></div>
+        <div class="ref-section"><h3>🎯 Применение</h3><p style="line-height: 1.6;">${r.application}</p></div>
+        <div class="ref-section"><h3>🌍 Зарубежные аналоги</h3><p>${r.analogs}</p></div>
+        <div class="ref-section"><h3>💬 Что сказать клиенту</h3><div class="ref-speech">${r.speech}</div></div>
+      </div>
+    `;
+    det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ===== REPORT =====
+  function initReport() {
+    const courses = ['Рынок','Прокат','Марки','Масса','Заявка','Сделка','Итог'];
+    const users = [
+      { name: 'Алексей Петров', role: 'Ведущий', color: '#3B82F6', p: [92,88,85,90,87,95,91] },
+      { name: 'Мария Сидорова', role: 'Старший', color: '#EC4899', p: [95,92,88,85,90,88,89] },
+      { name: 'Дмитрий Козлов', role: 'Менеджер', color: '#10B981', p: [78,82,75,70,68,72,65] },
+      { name: 'Елена Волкова', role: 'Менеджер', color: '#8B5CF6', p: [88,85,82,80,78,82,79] },
+      { name: 'Игорь Новиков', role: 'Новичок', color: '#F59E0B', p: [55,48,40,'↻',null,null,null] },
+      { name: 'Ольга Морозова', role: 'Новичок', color: '#EF4444', p: [45,50,'!',null,null,null,null] },
+      { name: 'Сергей Лебедев', role: 'Менеджер', color: '#06B6D4', p: [90,88,92,85,88,90,87] },
+      { name: 'Анна Соколова', role: 'Новичок', color: '#F97316', p: [62,58,55,'↻',null,null,null] },
+      { name: 'Павел Кузнецов', role: 'Ведущий', color: '#14B8A6', p: [95,94,96,92,95,94,93] },
+      { name: 'Татьяна Попова', role: 'Менеджер', color: '#A855F7', p: [82,80,78,75,72,78,70] },
+      { name: 'Виктор Смирнов', role: 'Новичок', color: '#64748B', p: [40,'!',null,null,null,null,null] },
+      { name: 'Наталья Васильева', role: 'Менеджер', color: '#D946EF', p: [85,87,84,82,80,85,83] }
+    ];
+
+    const matrix = document.getElementById('matrix');
+    matrix.innerHTML = `
+      <thead><tr><th scope="col">Сотрудник</th>${courses.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead>
+      <tbody>${users.map(u => `
+        <tr>
+          <td><div class="user-cell">
+            <div class="avatar" style="background: ${u.color};">${u.name.split(' ').map(n=>n[0]).join('')}</div>
+            <div><div class="user-name">${u.name}</div><div class="user-role">${u.role}</div></div>
+          </div></td>
+          ${u.p.map(v => {
+            if (v === null) return '<td><div class="cell cell-empty">—</div></td>';
+            if (v === '↻') return '<td><div class="cell cell-progress">↻</div></td>';
+            if (v === '!') return '<td><div class="cell cell-fail" style="background: rgba(239,68,68,0.3);">!</div></td>';
+            const cls = v >= 80 ? 'cell-pass' : v >= 60 ? 'cell-mid' : 'cell-fail';
+            return `<td><div class="cell ${cls}">${v}</div></td>`;
+          }).join('')}
+        </tr>
+      `).join('')}</tbody>
+    `;
+
+    const errors = [
+      { q: 'Масса листа 1500×6000×4 мм', topic: 'Модуль 4 · Масса', n: 8 },
+      { q: 'Что означает число 20 в стали 20?', topic: 'Модуль 3 · Марки', n: 7 },
+      { q: 'Сценарий «Нужна арматура» — первый вопрос', topic: 'Модуль 5 · Заявка', n: 6 },
+      { q: 'Какие марки относятся к нержавеющим?', topic: 'Модуль 3 · Марки', n: 5 },
+      { q: 'Расчёт стоимости партии с НДС', topic: 'Модуль 4 · Масса', n: 5 }
+    ];
+    document.getElementById('errors').innerHTML = errors.map((e, i) => `
+      <div class="err-row">
+        <div style="width: 26px; height: 26px; border-radius: 6px; background: ${i < 3 ? 'var(--accent)' : 'var(--surface-2)'}; color: ${i < 3 ? 'white' : 'var(--text)'}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px;">${i+1}</div>
+        <div>
+          <div style="font-size: 13px;">${e.q}</div>
+          <div style="font-size: 12px; color: var(--text-dim); margin-top: 3px;">${e.topic}</div>
+        </div>
+        <div class="err-bar">
+          <div style="height: 100%; width: ${(e.n/12)*100}%; background: linear-gradient(90deg, var(--danger), var(--warning));"></div>
+        </div>
+        <div style="font-weight: 600; color: var(--danger); font-size: 13px; min-width: 60px; text-align: right;">${e.n} из 12</div>
+      </div>
+    `).join('');
+  }
+
+  // ===== QUESTION BANK =====
+  const questionBank = [
+    { id: 'q1', module: 'm1', type: 'single', difficulty: 1,
+      q: 'Что происходит с ценами на металлопрокат при ослаблении рубля?',
+      options: ['Растут', 'Падают', 'Не меняются', 'Зависят только от заводов'],
+      correct: [0],
+      explanation: 'Металл — экспортный товар: при слабом рубле заводам выгоднее экспортировать, и внутренние цены в рублях растут вслед за мировыми.' },
+    { id: 'q2', module: 'm1', type: 'single', difficulty: 1,
+      q: 'Кто производит металлопрокат из руды?',
+      options: ['Металлургические заводы', 'Трейдеры', 'Металлобазы', 'Сервисные центры'],
+      correct: [0],
+      explanation: 'Только металлургические заводы выплавляют сталь из руды.' },
+    { id: 'q3', module: 'm1', type: 'multi', difficulty: 2,
+      q: 'Кто покупает металл напрямую у заводов крупными партиями?',
+      options: ['Крупные трейдеры', 'Сервисные центры', 'Крупные промышленные и строительные компании', 'Частные заказчики (небольшие объёмы)'],
+      correct: [0, 1, 2],
+      explanation: 'Напрямую у заводов покупают трейдеры, сервисные центры и крупные потребители. Частные заказчики берут небольшие объёмы со склада.' },
+    { id: 'q4', module: 'm2', type: 'single', difficulty: 1,
+      q: 'Какой ГОСТ регламентирует арматуру А500С?',
+      options: ['ГОСТ 34028-2016', 'ГОСТ 2590-2006', 'ГОСТ 19903-2015', 'ГОСТ 8509-93'],
+      correct: [0],
+      explanation: 'Арматура — ГОСТ 34028-2016.' },
+    { id: 'q5', module: 'm2', type: 'single', difficulty: 2,
+      q: 'Чем горячекатаный лист отличается от холоднокатаного?',
+      options: ['Г/к толще (1,5–160 мм), х/к тоньше (0,5–3 мм) и точнее', 'Г/к дороже х/к', 'Х/к используется в строительстве', 'Нет отличий'],
+      correct: [0],
+      explanation: 'Горячекатаный — толстый, для строительства. Холоднокатаный — тонкий, точный.' },
+    { id: 'q6', module: 'm2', type: 'multi', difficulty: 2,
+      q: 'Какие виды проката относятся к фасонному?',
+      options: ['Уголок', 'Швеллер', 'Балка двутавровая', 'Лист', 'Круг', 'Труба'],
+      correct: [0, 1, 2],
+      explanation: 'Фасонный прокат — это уголок, швеллер, балка.' },
+    { id: 'q7', module: 'm2', type: 'number', difficulty: 2,
+      q: 'Масса уголка 50×50×5, длина 6 м. Линейная масса 3,77 кг/м. Сколько кг?',
+      options: [], correct: 22.62, tolerance: 0.5,
+      explanation: 'm = 3,77 × 6 = 22,62 кг.' },
+    { id: 'q8', module: 'm3', type: 'single', difficulty: 2,
+      q: 'Что означает число 20 в обозначении стали 20?',
+      options: ['Среднее содержание углерода около 0,20%', 'Прочность 20 кг/мм²', 'Номер плавки', 'Толщина 20 мм'],
+      correct: [0],
+      explanation: 'Число показывает сотые доли процента углерода. Сталь 20 = 0,20% C.' },
+    { id: 'q9', module: 'm3', type: 'multi', difficulty: 2,
+      q: 'Какие марки относятся к нержавеющим?',
+      options: ['12Х18Н10Т', 'AISI 304', 'Ст3', '09Г2С'],
+      correct: [0, 1],
+      explanation: '12Х18Н10Т и AISI 304 — нержавеющие. Ст3 — углеродистая, 09Г2С — низколегированная.' },
+    { id: 'q10', module: 'm3', type: 'match', difficulty: 3,
+      q: 'Сопоставьте марку стали и её применение:',
+      options: [
+        { left: 'Ст3', right: 'Общие строительные конструкции' },
+        { left: '09Г2С', right: 'Конструкции в холодном климате' },
+        { left: '12Х18Н10Т', right: 'Пищевое и химическое оборудование' },
+        { left: 'Сталь 45', right: 'Валы и оси' }
+      ],
+      correct: 'all',
+      explanation: 'Ст3 — массовая строительная. 09Г2С — для Севера. 12Х18Н10Т — нержавейка. Сталь 45 — для нагруженных деталей.' },
+    { id: 'q11', module: 'm3', type: 'single', difficulty: 2,
+      q: 'Какая сталь подходит для объекта в Сибири (температура до −50°C)?',
+      options: ['09Г2С', 'Ст3сп', 'Сталь 20', 'AISI 304'],
+      correct: [0],
+      explanation: '09Г2С работает до −70°C. Остальные марки при таких температурах становятся хрупкими.' },
+    { id: 'q12', module: 'm3', type: 'number', difficulty: 1,
+      q: 'Плотность углеродистой стали, кг/м³?',
+      options: [], correct: 7850, tolerance: 10,
+      explanation: 'Плотность углеродистой стали — 7850 кг/м³.' },
+    { id: 'q13', module: 'm4', type: 'number', difficulty: 3,
+      q: 'Масса стального листа 1500×6000 мм, толщина 4 мм, плотность 7850 кг/м³. Сколько кг?',
+      options: [], correct: 282.6, tolerance: 1,
+      explanation: 'm = (1500 × 6000 × 4 × 7850) / 10⁹ = 282,6 кг.' },
+    { id: 'q14', module: 'm4', type: 'number', difficulty: 3,
+      q: 'Масса одного прута арматуры Ø12 мм длиной 11,7 м. Линейная масса 0,888 кг/м. Сколько кг?',
+      options: [], correct: 10.39, tolerance: 0.2,
+      explanation: 'm = 0,888 × 11,7 = 10,39 кг.' },
+    { id: 'q15', module: 'm4', type: 'single', difficulty: 2,
+      q: 'Какой делитель используется в формуле массы листа (размеры в мм, плотность в кг/м³)?',
+      options: ['10⁹', '1000', '10⁶', '10³'],
+      correct: [0],
+      explanation: '10⁹ — перевод мм³ в м³.' },
+    { id: 'q16', module: 'm4', type: 'number', difficulty: 3,
+      q: 'Масса партии 2,826 т. Цена 75 000 ₽/т (без НДС). Сколько стоит партия без НДС?',
+      options: [], correct: 211950, tolerance: 100,
+      explanation: 'C = 2,826 × 75 000 = 211 950 ₽.' },
+    { id: 'q17', module: 'm4', type: 'number', difficulty: 3,
+      q: 'Стоимость той же партии с НДС 20%?',
+      options: [], correct: 254340, tolerance: 100,
+      explanation: 'C_total = 211 950 × 1,20 = 254 340 ₽.' },
+    { id: 'q18', module: 'm4', type: 'single', difficulty: 2,
+      q: 'Формула массы круглой трубы (D — наружный диаметр, s — стенка, L — длина):',
+      options: ['m = π · (D − s) · s · L · ρ / 10⁹', 'm = π · D² · L · ρ / 10⁹', 'm = (D − s) · L · ρ / 10⁹'],
+      correct: [0],
+      explanation: 'Труба — полый цилиндр. Считаем разность наружного и внутреннего объёмов.' },
+    { id: 'q19', module: 'm5', type: 'single', difficulty: 2,
+      q: 'Что нужно выяснить первым, если клиент говорит «нужен лист»?',
+      options: ['Для чего нужен металл (применение)', 'Толщину', 'Цену', 'Количество'],
+      correct: [0],
+      explanation: 'Сначала применение — от него зависит марка, толщина и всё остальное.' },
+    { id: 'q20', module: 'm5', type: 'single', difficulty: 2,
+      q: 'Что такое спецификация?',
+      options: ['Таблица позиций с марками, размерами, количеством, массой и ценой', 'Договор поставки', 'Счёт на оплату', 'Сертификат качества'],
+      correct: [0],
+      explanation: 'Спецификация — детальный перечень позиций в КП.' },
+    { id: 'q21', module: 'm6', type: 'multi', difficulty: 2,
+      q: 'Какие документы сопровождают отгрузку металла?',
+      options: ['Товарная накладная', 'Сертификаты качества', 'Транспортная накладная', 'Прайс-лист', 'Визитка менеджера'],
+      correct: [0, 1, 2],
+      explanation: 'Обычно отгрузку сопровождают накладная, сертификаты качества и транспортный документ; точный состав фиксируется в договоре.' },
+    { id: 'q22', module: 'm6', type: 'single', difficulty: 1,
+      q: 'Какой срок действия цены обычно указывается в КП?',
+      options: ['3–5 рабочих дней', '1 день', '1 месяц', 'Бессрочно'],
+      correct: [0],
+      explanation: 'Рынок меняется быстро, поэтому срок короткий — обычно несколько дней; точное значение задаёт регламент компании.' },
+    { id: 'q23', module: 'm1', type: 'single', difficulty: 1,
+      q: 'Кто такой металлотрейдер?',
+      options: ['Компания, которая закупает металл у заводов и перепродаёт потребителям', 'Завод, который выплавляет сталь из руды', 'Организация, которая разрабатывает ГОСТы', 'Компания, которая принимает металлолом на переплавку'],
+      correct: [0],
+      explanation: 'Трейдер — посредник между заводом и покупателем: закупает партии и продаёт со склада в нужных объёмах.' },
+    { id: 'q24', module: 'm1', type: 'multi', difficulty: 2,
+      q: 'Что влияет на цену металлопроката?',
+      options: ['Цены на сырьё (руда, кокс, лом)', 'Курс валют и экспортные цены', 'Спрос в строительстве и промышленности', 'Цвет упаковки', 'Фамилия менеджера'],
+      correct: [0, 1, 2],
+      explanation: 'Цену определяют сырьё, курс, экспортные цены и спрос. Упаковка и менеджер на рыночную цену не влияют.' },
+    { id: 'q25', module: 'm2', type: 'single', difficulty: 1,
+      q: 'Для чего в основном применяется арматура?',
+      options: ['Армирование железобетонных конструкций', 'Изготовление пищевых ёмкостей', 'Производство листового проката', 'Изготовление ножей'],
+      correct: [0],
+      explanation: 'Арматура работает внутри бетона и воспринимает растягивающие нагрузки.' },
+    { id: 'q26', module: 'm5', type: 'multi', difficulty: 2,
+      q: 'Какие данные нужны для расчёта заявки на лист?',
+      options: ['Марка стали и ГОСТ', 'Толщина, ширина и длина', 'Количество (штуки или тонны)', 'Любимый цвет клиента', 'Дата рождения менеджера'],
+      correct: [0, 1, 2],
+      explanation: 'Для расчёта нужны марка, размеры и количество. Остальное на цену и наличие не влияет.' },
+    { id: 'q27', module: 'm5', type: 'single', difficulty: 2,
+      q: 'Клиент присылает список из 40 позиций без размеров. Что делать?',
+      options: ['Уточнить марки, размеры и количество по каждой позиции', 'Назвать среднюю цену за тонну', 'Отказаться от заявки', 'Ответить, что расчёт займёт месяц'],
+      correct: [0],
+      explanation: 'Без размеров и марок точную цену назвать нельзя — сначала уточняем данные.' },
+    { id: 'q28', module: 'm5', type: 'single', difficulty: 1,
+      q: 'Зачем в заявке уточнять срок поставки и адрес?',
+      options: ['От них зависят наличие, логистика и итоговая цена', 'Чтобы заполнить поле в CRM', 'Это нужно только бухгалтерии', 'Чтобы выбрать марку стали'],
+      correct: [0],
+      explanation: 'Срок и адрес определяют, что есть на складе, как везти и сколько это стоит.' },
+    { id: 'q29', module: 'm6', type: 'single', difficulty: 1,
+      q: 'Что такое УПД?',
+      options: ['Универсальный передаточный документ — совмещает накладную и счёт-фактуру', 'Универсальный прайс-документ', 'Условия платёжной дисциплины', 'Утверждённый перечень деталей'],
+      correct: [0],
+      explanation: 'УПД заменяет сразу два документа: товарную накладную и счёт-фактуру.' },
+    { id: 'q30', module: 'm6', type: 'single', difficulty: 2,
+      q: 'Клиент просит отсрочку платежа. Что правильно?',
+      options: ['Согласовать условия с руководителем и зафиксировать в договоре', 'Пообещать устно', 'Отгрузить без документов', 'Отказать без объяснений'],
+      correct: [0],
+      explanation: 'Отсрочка — финансовый риск. Условия согласуют внутри компании и фиксируют письменно.' },
+    { id: 'q31', module: 'm6', type: 'multi', difficulty: 2,
+      q: 'Что проверить при приёмке металла клиентом?',
+      options: ['Соответствие марки и размеров документам', 'Количество и массу', 'Состояние поверхности и маркировку', 'Цвет кузова автомобиля'],
+      correct: [0, 1, 2],
+      explanation: 'Приёмка — это сверка документов, количества, массы и состояния металла.' }
+  ];
+
+  function renderBank() {
+    const search = document.getElementById('bankSearch').value.toLowerCase();
+    const module = document.getElementById('bankModule').value;
+    const type = document.getElementById('bankType').value;
+
+    const filtered = questionBank.filter(q => {
+      if (module !== 'all' && q.module !== module) return false;
+      if (type !== 'all' && q.type !== type) return false;
+      if (search && !q.q.toLowerCase().includes(search)) return false;
+      return true;
+    });
+
+    document.getElementById('bankTotal').textContent = questionBank.length;
+    document.getElementById('bankFilter').textContent =
+      module === 'all' ? 'все модули' : document.getElementById('bankModule').selectedOptions[0].text;
+
+    const typeLabels = { single: 'Один ответ', multi: 'Несколько ответов', match: 'Соответствие', number: 'Число' };
+    const typeColors = { single: 'var(--info)', multi: 'var(--success)', match: 'var(--warning)', number: 'var(--accent)' };
+    const moduleLabels = { m1: 'М1. Рынок', m2: 'М2. Прокат', m3: 'М3. Марки', m4: 'М4. Масса', m5: 'М5. Заявка', m6: 'М6. Сделка' };
+
+    document.getElementById('bankList').innerHTML = filtered.length === 0
+      ? '<div class="card" style="text-align: center; color: var(--text-dim); padding: 40px;">Вопросы не найдены</div>'
+      : filtered.map(q => {
+        const correctText = q.type === 'number'
+          ? `${q.correct} ±${q.tolerance}`
+          : q.type === 'match'
+          ? 'Все пары верны'
+          : q.correct.map(i => q.options[i]).join(', ');
+
+        return `
+          <div class="card" style="margin-bottom: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+              <div style="flex: 1; min-width: 200px;">
+                <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
+                  <span style="padding: 2px 8px; background: ${typeColors[q.type]}22; color: ${typeColors[q.type]}; border-radius: 4px; font-size: 12px; font-weight: 600;">${typeLabels[q.type]}</span>
+                  <span style="padding: 2px 8px; background: var(--surface-2); border-radius: 4px; font-size: 12px;">${moduleLabels[q.module]}</span>
+                  <span style="padding: 2px 8px; background: var(--surface-2); border-radius: 4px; font-size: 12px;">Сложность: ${'★'.repeat(q.difficulty)}${'☆'.repeat(3-q.difficulty)}</span>
+                </div>
+                <div style="font-size: 14px; line-height: 1.5;">${q.q}</div>
+              </div>
+              <div style="display: flex; gap: 4px;">
+                <button class="btn btn-ghost" style="padding: 4px 8px;" onclick="showToast('✏️ Редактирование (в разработке)')" aria-label="Редактировать вопрос">✏️</button>
+                <button class="btn btn-ghost" style="padding: 4px 8px;" onclick="showToast('🗑 Удалить? (в разработке)')" aria-label="Удалить вопрос">🗑</button>
+              </div>
+            </div>
+            <div style="padding: 10px; background: var(--bg); border-radius: 6px; font-size: 13px;">
+              <div style="color: var(--text-dim); margin-bottom: 4px;">✅ Правильный ответ:</div>
+              <div style="color: var(--success); font-weight: 500;">${correctText}</div>
+              <div style="color: var(--text-dim); margin-top: 8px; font-size: 12px;">💡 ${q.explanation}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+  }
+
+  // ===== QUIZ PLAYER =====
+  let quizState = null;
+  let quizSelected = [];
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // перемешиваем варианты, чтобы правильный ответ не стоял всегда первым
+  function prepareQuestion(q) {
+    const c = { ...q };
+    if (q.type === 'single' || q.type === 'multi') {
+      const opts = shuffle(q.options.map((text, i) => ({ text, ok: q.correct.includes(i) })));
+      c.options = opts.map(o => o.text);
+      c.correct = opts.map((o, i) => o.ok ? i : -1).filter(i => i >= 0);
+    } else if (q.type === 'match') {
+      c.rights = shuffle(q.options.map(o => o.right));
+    }
+    return c;
+  }
+
+  function startQuiz(moduleId) {
+    const questions = questionBank.filter(q => q.module === moduleId);
+    const moduleNames = { m1: 'Рынок металла', m2: 'Виды проката', m3: 'Марки стали', m4: 'Масса и стоимость', m5: 'Работа с заявкой', m6: 'Сделка и документы' };
+    quizSelected = [];
+    quizState = {
+      moduleId,
+      moduleName: moduleNames[moduleId],
+      questions: shuffle(questions).slice(0, 5).map(prepareQuestion),
+      current: 0,
+      answers: [],
+      score: 0
+    };
+    document.getElementById('quizTitle').textContent = `🧪 Тест: ${quizState.moduleName}`;
+    document.getElementById('quizSub').textContent = `Вопрос 1 из ${quizState.questions.length} · проходной балл 80%`;
+    renderQuizStep();
+    navigate('quiz');
+  }
+
+  function renderQuizStep() {
+    const wrap = document.getElementById('quizWrap');
+    const q = quizState.questions[quizState.current];
+    quizSelected = [];
+    const progress = ((quizState.current) / quizState.questions.length) * 100;
+
+    let inputHtml = '';
+    if (q.type === 'single') {
+      inputHtml = q.options.map((o, i) => `
+        <div class="quiz-option" data-idx="${i}" onclick="selectQuizOption(${i})">
+          <div class="quiz-radio"></div>
+          <div>${o}</div>
+        </div>
+      `).join('');
+    } else if (q.type === 'multi') {
+      inputHtml = q.options.map((o, i) => `
+        <div class="quiz-option" data-idx="${i}" onclick="toggleQuizOption(${i})">
+          <div class="quiz-radio" style="border-radius: 4px;"></div>
+          <div>${o}</div>
+        </div>
+      `).join('');
+    } else if (q.type === 'number') {
+      inputHtml = `<input type="text" inputmode="decimal" autocomplete="off" class="quiz-input" id="quizNumber" aria-label="Ваш ответ" placeholder="Введите число (можно через запятую)">`;
+    } else if (q.type === 'match') {
+      inputHtml = `<div style="color: var(--text-dim); font-size: 13px; margin-bottom: 12px;">Для каждой позиции выберите подходящее применение из списка.</div>` +
+        q.options.map((o, i) => `
+          <div class="match-row">
+            <div><b>${o.left}</b></div>
+            <select class="form-select match-sel" data-i="${i}" aria-label="Применение: ${o.left}">
+              <option value="">— выберите —</option>
+              ${q.rights.map(r => `<option>${r}</option>`).join('')}
+            </select>
+          </div>
+        `).join('');
+    }
+
+    wrap.innerHTML = `
+      <div style="margin-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--text-dim); margin-bottom: 8px;">
+          <span>Вопрос ${quizState.current + 1} из ${quizState.questions.length}</span>
+          <span>Правильно: <b style="color: var(--text);">${quizState.score}</b></span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width: ${progress}%;"></div></div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px;">
+          <span style="padding: 2px 8px; background: var(--surface-2); border-radius: 4px; font-size: 12px;">${q.type === 'single' ? 'Один ответ' : q.type === 'multi' ? 'Несколько ответов' : q.type === 'number' ? 'Числовой ответ' : 'Соответствие'}</span>
+        </div>
+        <div style="font-size: 16px; line-height: 1.5; margin-bottom: 20px; font-weight: 500;">${q.q}</div>
+        <div id="quizInput">${inputHtml}</div>
+        <div id="quizFeedback" aria-live="polite"></div>
+        <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+          <button class="btn btn-primary" id="quizNextBtn" onclick="checkQuizAnswer()">Проверить ответ</button>
+        </div>
+      </div>
+    `;
+    const inp = document.getElementById('quizNumber');
+    if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('quizNextBtn').click(); });
+  }
+
+  function selectQuizOption(idx) {
+    quizSelected = [idx];
+    document.querySelectorAll('.quiz-option').forEach((el, i) => {
+      el.classList.toggle('selected', i === idx);
+    });
+  }
+
+  function toggleQuizOption(idx) {
+    if (quizSelected.includes(idx)) quizSelected = quizSelected.filter(i => i !== idx);
+    else quizSelected.push(idx);
+    document.querySelectorAll('.quiz-option').forEach((el, i) => {
+      el.classList.toggle('selected', quizSelected.includes(i));
+    });
+  }
+
+  function quizWarn(text) {
+    document.getElementById('quizFeedback').innerHTML = `<div class="quiz-warn" role="alert">⚠ ${text}</div>`;
+  }
+
+  function checkQuizAnswer() {
+    const q = quizState.questions[quizState.current];
+    let isCorrect = false;
+    let reveal = '';
+
+    if (q.type === 'single' || q.type === 'multi') {
+      if (!quizSelected.length) { quizWarn(q.type === 'single' ? 'Выберите вариант ответа.' : 'Отметьте хотя бы один вариант.'); return; }
+      const correctSet = new Set(q.correct);
+      const selectedSet = new Set(quizSelected);
+      isCorrect = correctSet.size === selectedSet.size && [...correctSet].every(i => selectedSet.has(i));
+      document.querySelectorAll('.quiz-option').forEach((el, i) => {
+        if (q.correct.includes(i)) el.classList.add('correct');
+        else if (quizSelected.includes(i)) el.classList.add('wrong');
+        el.style.pointerEvents = 'none';
+        el.removeAttribute('tabindex');
+      });
+    } else if (q.type === 'number') {
+      const inp = document.getElementById('quizNumber');
+      const raw = inp.value.replace(/\s/g, '').replace(',', '.');
+      const val = Number(raw);
+      if (raw === '' || !Number.isFinite(val)) { quizWarn('Введите число, например 22,62.'); return; }
+      isCorrect = Math.abs(val - q.correct) <= q.tolerance;
+      inp.disabled = true;
+      inp.style.borderColor = isCorrect ? 'var(--success)' : 'var(--danger)';
+      if (!isCorrect) reveal = `<div style="font-size: 13px; margin-bottom: 6px;">Правильный ответ: <b>${String(q.correct).replace('.', ',')}</b></div>`;
+    } else if (q.type === 'match') {
+      const sels = [...document.querySelectorAll('.match-sel')];
+      if (sels.some(sl => !sl.value)) { quizWarn('Подберите применение для каждой позиции.'); return; }
+      isCorrect = sels.every(sl => sl.value === q.options[+sl.dataset.i].right);
+      sels.forEach(sl => {
+        const ok = sl.value === q.options[+sl.dataset.i].right;
+        sl.style.borderColor = ok ? 'var(--success)' : 'var(--danger)';
+        sl.disabled = true;
+      });
+      if (!isCorrect) reveal = '<div style="font-size: 13px; margin-bottom: 6px;">Правильные пары:<br>' + q.options.map(o => `<b>${o.left}</b> → ${o.right}`).join('<br>') + '</div>';
+    }
+
+    if (isCorrect) quizState.score++;
+    quizState.answers.push({ q, isCorrect, selected: [...quizSelected] });
+    quizSelected = [];
+
+    document.getElementById('quizFeedback').innerHTML = `
+      <div style="margin-top: 16px; padding: 14px; background: ${isCorrect ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)'}; border-left: 3px solid ${isCorrect ? 'var(--success)' : 'var(--danger)'}; border-radius: 6px;">
+        <div style="font-weight: 600; margin-bottom: 6px; color: ${isCorrect ? 'var(--success)' : 'var(--danger)'};">${isCorrect ? '✓ Правильно!' : '✗ Неверно'}</div>
+        ${reveal}
+        <div style="font-size: 13px; color: var(--text-dim); line-height: 1.5;">💡 ${q.explanation}</div>
+      </div>
+    `;
+
+    const btn = document.getElementById('quizNextBtn');
+    btn.textContent = quizState.current < quizState.questions.length - 1 ? 'Следующий вопрос →' : 'Завершить тест ✓';
+    btn.onclick = nextQuizStep;
+  }
+
+  function nextQuizStep() {
+    quizState.current++;
+    if (quizState.current >= quizState.questions.length) {
+      finishQuiz();
+    } else {
+      document.getElementById('quizSub').textContent = `Вопрос ${quizState.current + 1} из ${quizState.questions.length} · проходной балл 80%`;
+      renderQuizStep();
+    }
+  }
+
+  function finishQuiz() {
+    const total = quizState.questions.length;
+    const score = quizState.score;
+    const pct = Math.round((score / total) * 100);
+    const passed = pct >= 80;
+
+    const wrap = document.getElementById('quizWrap');
+    wrap.innerHTML = `
+      <div class="card" style="text-align: center; padding: 40px;">
+        <div style="font-size: 60px; margin-bottom: 16px;">${passed ? '🎉' : '💪'}</div>
+        <h2 style="margin-bottom: 8px;">${passed ? 'Тест пройден!' : 'Не хватило баллов'}</h2>
+        <p style="color: var(--text-dim); margin-bottom: 24px;">${passed ? 'Отличная работа! Можешь двигаться дальше.' : 'Порог 80% не достигнут. Попробуй ещё раз.'}</p>
+
+        <div style="display: inline-flex; align-items: baseline; gap: 8px; padding: 20px 32px; background: var(--bg); border-radius: 14px; margin-bottom: 24px;">
+          <span style="font-size: 42px; font-weight: 800; color: ${passed ? 'var(--success)' : 'var(--warning)'};">${pct}%</span>
+          <span style="color: var(--text-dim); font-size: 16px;">(${score} из ${total})</span>
+        </div>
+
+        <div style="text-align: left; margin-bottom: 24px;">
+          <h3 style="font-size: 15px; margin-bottom: 12px;">📋 Разбор ответов</h3>
+          ${quizState.answers.map((a, i) => `
+            <div style="padding: 12px; background: var(--bg); border-radius: 8px; margin-bottom: 8px; border-left: 3px solid ${a.isCorrect ? 'var(--success)' : 'var(--danger)'};">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
+                <div style="flex: 1;">
+                  <div style="font-size: 13px; margin-bottom: 4px;"><b>Вопрос ${i+1}:</b> ${a.q.q}</div>
+                  <div style="font-size: 12px; color: var(--text-dim);">💡 ${a.q.explanation}</div>
+                </div>
+                <div style="font-size: 16px;" aria-label="${a.isCorrect ? 'верно' : 'неверно'}">${a.isCorrect ? '✓' : '✗'}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+          ${!passed ? `<button class="btn btn-primary" onclick="startQuiz('${quizState.moduleId}')">🔄 Пройти ещё раз</button>` : ''}
+          <button class="btn btn-secondary" onclick="navigate('tests')">← К списку тестов</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ===== PRESENTATION =====
+  let presIndex = 0;
+  let presTotal = 0;
+
+  function initPresentation() {
+    const slides = document.querySelectorAll('#presWrap .slide');
+    presTotal = slides.length;
+    presIndex = 0;
+
+    // Скрываем все, показываем первый
+    slides.forEach((s, i) => s.classList.toggle('active', i === 0));
+
+    // Точки навигации
+    const dots = document.getElementById('presDots');
+    dots.innerHTML = Array.from(slides).map((_, i) =>
+      `<button class="pres-dot ${i === 0 ? 'active' : ''}" onclick="presGoTo(${i})" title="Слайд ${i + 1}"></button>`
+    ).join('');
+
+    // Счётчик
+    document.getElementById('presTotal').textContent = presTotal;
+    updatePresUI();
+  }
+
+  function presGo(delta) {
+    const newIndex = presIndex + delta;
+    if (newIndex < 0 || newIndex >= presTotal) return;
+    presGoTo(newIndex);
+  }
+
+  function presGoTo(idx) {
+    if (idx < 0 || idx >= presTotal) return;
+    const slides = document.querySelectorAll('#presWrap .slide');
+    slides[presIndex].classList.remove('active');
+    presIndex = idx;
+    slides[presIndex].classList.add('active');
+    updatePresUI();
+    // Прокрутка к началу презентации
+    document.getElementById('page-presentation').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function updatePresUI() {
+    document.getElementById('presCurrent').textContent = presIndex + 1;
+    document.getElementById('presPrev').disabled = presIndex === 0;
+    document.getElementById('presNext').disabled = presIndex === presTotal - 1;
+    document.querySelectorAll('#presDots .pres-dot').forEach((d, i) => {
+      d.classList.toggle('active', i === presIndex);
+    });
+  }
+
+  // Клавиатурная навигация (работает только когда открыта презентация)
+  document.addEventListener('keydown', (e) => {
+    if (currentPage !== 'presentation') return;
+    if (e.key === ' ' && e.target.closest && e.target.closest('input,select,textarea,button,a,[role=button]')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault();
+      presGo(1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      presGo(-1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      presGoTo(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      presGoTo(presTotal - 1);
+    }
+  });
+
+  // ===== TOAST =====
+  let toastTimer = null;
+  function showToast(text, type) {
+    const t = document.getElementById('toast');
+    t.classList.toggle('error', type === 'error');
+    document.getElementById('toastIcon').textContent = type === 'error' ? '!' : '✓';
+    document.getElementById('toastText').textContent = text;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), type === 'error' ? 4000 : 2500);
+  }
+
+  // ===== INIT =====
+  new MutationObserver(a11yEnhance).observe(document.body, { childList: true, subtree: true });
+  a11yEnhance();
+  renderSidebar();
+  renderPage(pageFromHash());
+</script>
+
+</body>
+</html>
